@@ -72,7 +72,6 @@ export const ContactSection: React.FC = () => {
       <SectionHeaderBar
         number={siteConfig.contactSection.sectionNumber}
         label={siteConfig.contactSection.sectionLabel}
-        metaRight="INQUIRIES & COLLABORATIONS"
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-16 sm:py-22 lg:py-28">
@@ -141,10 +140,6 @@ export const ContactSection: React.FC = () => {
                 )}
               </button>
             </div>
-
-            <p className="mt-4 font-mono text-[10px] tracking-[0.08em] text-[#77776F]">
-              {siteConfig.contact.emailNote}
-            </p>
           </div>
 
           {/* Right Interactive Digital Cursor & UI Response Card */}
@@ -208,12 +203,6 @@ export const ContactSection: React.FC = () => {
                     OPEN BRIEF
                   </span>
                 </div>
-              </div>
-
-              {/* Mini footer status bar */}
-              <div className="border-t border-[#C9C8BE] px-3.5 py-2 flex items-center justify-between font-mono text-[9.5px] text-[#77776F]">
-                <span>INTERACTIVE MARKER</span>
-                <span className="text-[#252522]">CLICK TO START</span>
               </div>
             </div>
           </div>

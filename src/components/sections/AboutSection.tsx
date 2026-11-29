@@ -17,7 +17,6 @@ export const AboutSection: React.FC = () => {
       <SectionHeaderBar
         number={siteConfig.about.sectionNumber}
         label={siteConfig.about.sectionLabel}
-        metaRight="THE DESIGNER"
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
@@ -25,21 +24,12 @@ export const AboutSection: React.FC = () => {
           {/* Left Contemporary Studio Portrait + Digital Note Fragment */}
           <div className="col-span-12 lg:col-span-5 space-y-5">
             <div className="border border-[#C9C8BE] bg-[#E8E7DE]/60 p-3 sm:p-4">
-              <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#77776F]">
-                <span>PORTRAIT 08 · STUDIO</span>
-                <span>EDITABLE PLACEHOLDER</span>
-              </div>
-
               <InkReveal
                 src={siteConfig.about.portraitImage}
-                alt={siteConfig.about.portraitCaption}
+                alt="Amir Moradsaleh — Studio Portrait"
                 aspectClass="aspect-[3/4]"
                 fallbackTitle="Amir Moradsaleh — Studio Portrait"
               />
-
-              <p className="mt-3 font-mono text-[10px] leading-relaxed text-[#77776F]">
-                {siteConfig.about.portraitCaption}
-              </p>
             </div>
 
             {/* Subtle Digital Process Annotation Fragment */}
@@ -141,10 +131,6 @@ export const AboutSection: React.FC = () => {
                 </button>
               </div>
             </div>
-
-            <p className="mt-6 font-mono text-[10px] tracking-[0.06em] text-[#77776F]">
-              {siteConfig.about.editableNotice}
-            </p>
           </div>
         </div>
       </div>

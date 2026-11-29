@@ -20,7 +20,6 @@ export const CapabilitiesSection: React.FC = () => {
       <SectionHeaderBar
         number={siteConfig.capabilities.sectionNumber}
         label={siteConfig.capabilities.sectionLabel}
-        metaRight="05 DIGITAL DISCIPLINES"
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">

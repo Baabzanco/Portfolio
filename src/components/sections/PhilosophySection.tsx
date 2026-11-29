@@ -6,6 +6,7 @@ import { portfolioAssets } from '../../data/assets';
 import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
 import { TextReveal } from '../animations/TextReveal';
 import { useSmoothScroll } from '../animations/SmoothScroll';
+import { CompoundSvgText } from '../graphics/UnifiedSvgType';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -111,7 +112,6 @@ export const PhilosophySection: React.FC = () => {
       <SectionHeaderBar
         number={siteConfig.philosophy.sectionNumber}
         label={siteConfig.philosophy.sectionLabel}
-        metaRight="WIREFRAME TO INTERFACE"
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
@@ -119,11 +119,6 @@ export const PhilosophySection: React.FC = () => {
           {/* Left Side: Scroll-Scrubbed Grayscale Wireframe -> Styled Digital Interface */}
           <div className="col-span-12 lg:col-span-7 py-12 lg:py-20 lg:pr-12 lg:border-r lg:border-[#C9C8BE] flex flex-col justify-between">
             <div className="relative border border-[#C9C8BE] bg-[#E8E7DE]/55 p-4 sm:p-6 lg:p-8 overflow-hidden">
-              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#77776F] mb-4">
-                <span>UI 02 · WIREFRAME → DESIGN SYSTEM → INTERFACE</span>
-                <span>SCROLL SCRUBBED</span>
-              </div>
-
               <svg
                 viewBox="0 0 580 410"
                 fill="none"
@@ -207,9 +202,14 @@ export const PhilosophySection: React.FC = () => {
                 <g ref={styledUiRef} opacity={reducedMotion ? 1 : 0}>
                   {/* Refined header & active nav */}
                   <rect x="17" y="55" width="546" height="36" fill="#F2F1E9" />
-                  <text x="40" y="77" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="11.5" fontWeight="700" letterSpacing="0.06em">
-                    STUDIO.UI
-                  </text>
+                  <CompoundSvgText
+                    text="STUDIO.UI"
+                    x={40}
+                    y={68}
+                    capHeight={9.5}
+                    letterGap={12}
+                    fill="#252522"
+                  />
                   <text x="330" y="77" fill="#252522" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="10">
                     Work
                   </text>
@@ -226,12 +226,14 @@ export const PhilosophySection: React.FC = () => {
                   <text x="40" y="122" fill="#F04427" fontFamily="IBM Plex Mono, monospace" fontSize="8.5" letterSpacing="0.14em">
                     BESPOKE INTERFACE
                   </text>
-                  <text x="40" y="150" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="24" fontWeight="700">
-                    CLARITY IN
-                  </text>
-                  <text x="40" y="177" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="24" fontWeight="700">
-                    EVERY PIXEL.
-                  </text>
+                  <CompoundSvgText
+                    text={['CLARITY IN', 'EVERY PIXEL.']}
+                    x={40}
+                    y={131}
+                    capHeight={21}
+                    lineHeight={27}
+                    fill="#252522"
+                  />
                   <text x="40" y="206" fill="#77776F" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="10.5">
                     Custom visual systems shaped around
                   </text>
@@ -276,9 +278,15 @@ export const PhilosophySection: React.FC = () => {
                   <text x="210" y="350" fill="#77776F" fontFamily="IBM Plex Mono, monospace" fontSize="8">
                     TYPOGRAPHY SCALE
                   </text>
-                  <text x="210" y="366" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="11.5" fontWeight="600">
-                    Grotesk · 1.414 Ratio
-                  </text>
+                  <CompoundSvgText
+                    text="GROTESK · 1.414"
+                    x={210}
+                    y={357}
+                    capHeight={9.5}
+                    letterGap={11}
+                    wordGap={26}
+                    fill="#252522"
+                  />
 
                   <rect x="376" y="332" width="164" height="44" fill="#252522" />
                   <text x="392" y="350" fill="#F04427" fontFamily="IBM Plex Mono, monospace" fontSize="8">

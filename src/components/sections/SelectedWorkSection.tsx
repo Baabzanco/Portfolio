@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { projects } from '../../data/projects';
-import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
+import { SectionHeaderBar } from '../layout/GridSystem';
 import { TextReveal } from '../animations/TextReveal';
 import { InkReveal } from '../animations/InkReveal';
 
@@ -15,7 +15,6 @@ export const SelectedWorkSection: React.FC = () => {
       <SectionHeaderBar
         number="05"
         label="Selected Work"
-        metaRight="04 EDITABLE CASE STUDIES"
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
@@ -35,9 +34,6 @@ export const SelectedWorkSection: React.FC = () => {
             <p className="text-[15px] leading-[1.65] text-[#77776F] max-w-md lg:ml-auto">
               A selection of digital experiences shaped by design, strategy, and thoughtful execution.
             </p>
-            <p className="mt-3 font-mono text-[10px] tracking-[0.08em] text-[#77776F]">
-              Editable placeholder entries · Configured in src/data/projects.ts
-            </p>
           </div>
         </div>
 
@@ -46,7 +42,11 @@ export const SelectedWorkSection: React.FC = () => {
           {projects.map((project) => (
             <article
               key={project.slug}
-              className={`col-span-12 ${project.gridSpanClass} ${project.offsetClass || ''}`}
+              className={`col-span-12 ${
+                projects.length === 1
+                  ? 'lg:col-span-10 lg:col-start-2'
+                  : `${project.gridSpanClass} ${project.offsetClass || ''}`
+              }`}
             >
               <Link
                 to={`/work/${project.slug}`}
@@ -107,15 +107,6 @@ export const SelectedWorkSection: React.FC = () => {
               </Link>
             </article>
           ))}
-        </div>
-
-        {/* Footer index rule */}
-        <div className="mt-16 pt-6 border-t border-[#C9C8BE] flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-[#77776F]">
-          <div className="flex items-center gap-2.5">
-            <RegistrationMark />
-            <span>ALL CASE STUDIES INCLUDE INTERACTIVE UI TEMPLATES &amp; EDITABLE SPECIFICATIONS</span>
-          </div>
-          <span className="tabular-nums">04 / 04 CASE STUDIES</span>
         </div>
       </div>
     </section>

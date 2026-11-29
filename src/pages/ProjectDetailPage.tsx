@@ -34,7 +34,8 @@ export const ProjectDetailPage: React.FC = () => {
   }
 
   const currentIdx = projects.findIndex((p) => p.slug === project.slug);
-  const nextProject = projects[(currentIdx + 1) % projects.length];
+  const nextProject =
+    projects.length > 1 ? projects[(currentIdx + 1) % projects.length] : null;
 
   return (
     <main className="relative z-10 pt-14 lg:pt-16">
@@ -80,9 +81,6 @@ export const ProjectDetailPage: React.FC = () => {
             <div className="col-span-12 lg:col-span-4">
               <p className="text-[15px] leading-[1.65] text-[#77776F]">
                 {project.shortDescription}
-              </p>
-              <p className="mt-4 border border-[#C9C8BE] bg-[#E8E7DE]/65 px-3.5 py-2.5 font-mono text-[10px] leading-relaxed text-[#252522]">
-                {project.statusNote}
               </p>
             </div>
           </div>
@@ -307,29 +305,31 @@ export const ProjectDetailPage: React.FC = () => {
       </section>
 
       {/* Next Project Link */}
-      <section className="border-b border-[#C9C8BE] bg-[#E8E7DE]/55">
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 lg:py-20">
-          <Link
-            to={`/work/${nextProject.slug}`}
-            onClick={() => setDemoStateIdx(0)}
-            data-cursor="project"
-            data-cursor-label="NEXT CASE"
-            className="group flex flex-wrap items-center justify-between gap-6"
-          >
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#77776F]">
-                Next Case Study · Project {nextProject.number}
+      {nextProject && (
+        <section className="border-b border-[#C9C8BE] bg-[#E8E7DE]/55">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 lg:py-20">
+            <Link
+              to={`/work/${nextProject.slug}`}
+              onClick={() => setDemoStateIdx(0)}
+              data-cursor="project"
+              data-cursor-label="NEXT CASE"
+              className="group flex flex-wrap items-center justify-between gap-6"
+            >
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#77776F]">
+                  Next Case Study · Project {nextProject.number}
+                </span>
+                <h2 className="mt-2 font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#252522] group-hover:text-[#F04427] transition-colors">
+                  {nextProject.title}
+                </h2>
+              </div>
+              <span className="inline-flex h-14 w-14 items-center justify-center border border-[#252522] text-[#252522] group-hover:bg-[#F04427] group-hover:border-[#F04427] group-hover:text-white transition-colors">
+                <ArrowUpRight className="h-6 w-6" />
               </span>
-              <h2 className="mt-2 font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#252522] group-hover:text-[#F04427] transition-colors">
-                {nextProject.title}
-              </h2>
-            </div>
-            <span className="inline-flex h-14 w-14 items-center justify-center border border-[#252522] text-[#252522] group-hover:bg-[#F04427] group-hover:border-[#F04427] group-hover:text-white transition-colors">
-              <ArrowUpRight className="h-6 w-6" />
-            </span>
-          </Link>
-        </div>
-      </section>
+            </Link>
+          </div>
+        </section>
+      )}
     </main>
   );
 };

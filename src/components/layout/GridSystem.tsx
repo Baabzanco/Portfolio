@@ -58,7 +58,7 @@ export const SectionHeaderBar: React.FC<SectionHeaderBarProps> = ({
     <div className="relative z-10 border-t border-b border-[#C9C8BE] bg-[#F2F1E9]/85">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-12 items-center py-3 text-xs">
-          <div className="col-span-6 lg:col-span-4 flex items-center gap-3">
+          <div className={`${metaRight ? 'col-span-6 lg:col-span-4' : 'col-span-12'} flex items-center gap-3`}>
             <RegistrationMark accent />
             <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#252522] tabular-nums">
               {number}
@@ -70,10 +70,14 @@ export const SectionHeaderBar: React.FC<SectionHeaderBarProps> = ({
               {label}
             </span>
           </div>
-          <div className="hidden lg:block lg:col-span-5" />
-          <div className="col-span-6 lg:col-span-3 text-right font-mono text-[11px] tracking-[0.08em] text-[#77776F] tabular-nums">
-            {metaRight || 'AMIR MORADSALEH'}
-          </div>
+          {metaRight && (
+            <>
+              <div className="hidden lg:block lg:col-span-5" />
+              <div className="col-span-6 lg:col-span-3 text-right font-mono text-[11px] tracking-[0.08em] text-[#77776F] tabular-nums">
+                {metaRight}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

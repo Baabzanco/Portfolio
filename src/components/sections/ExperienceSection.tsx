@@ -130,7 +130,6 @@ export const ExperienceSection: React.FC = () => {
       <SectionHeaderBar
         number="06"
         label="The Digital Experience"
-        metaRight="INTERACTIVE INTERFACE LAB"
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">

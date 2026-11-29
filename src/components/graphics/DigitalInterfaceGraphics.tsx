@@ -1,4 +1,5 @@
 import React from 'react';
+import { CompoundSvgText } from './UnifiedSvgType';
 
 /**
  * Hero Browser & Digital Interface Wireframe SVG.
@@ -133,19 +134,17 @@ export const ChallengeInterfaceDiagram: React.FC<{
           TYPE HIERARCHY · H1—P
         </text>
 
-        {/* H1 Oversized Display Block */}
-        <text
-          x="28"
-          y="74"
+        {/* H1 Oversized Display Block (Single unified compound path) */}
+        <CompoundSvgText
+          text="Aa"
+          x={28}
+          y={51}
+          capHeight={24}
+          letterGap={8}
           fill="#252522"
-          fontFamily="Bricolage Grotesque, sans-serif"
-          fontSize="28"
-          fontWeight="700"
           className="transition-transform duration-300"
           style={{ transform: active ? 'translateX(4px)' : 'translateX(0px)' }}
-        >
-          Aa
-        </text>
+        />
         <rect
           x="74"
           y="52"
@@ -397,12 +396,14 @@ export const CapabilityInterfaceSpecimen: React.FC<{ capabilityId: string }> = (
             BRAND    WORK   JOURNAL   CONTACT
           </text>
           <rect x="40" y="114" width="170" height="184" fill="#F2F1E9" stroke="#252522" strokeWidth="1.1" />
-          <text x="54" y="150" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="22" fontWeight="700">
-            EDITORIAL
-          </text>
-          <text x="54" y="176" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="22" fontWeight="700">
-            SYSTEMS.
-          </text>
+          <CompoundSvgText
+            text={['EDITORIAL', 'SYSTEMS.']}
+            x={54}
+            y={132}
+            capHeight={20}
+            lineHeight={27}
+            fill="#252522"
+          />
           <line x1="54" y1="200" x2="188" y2="200" stroke="#77776F" strokeWidth="1.2" />
           <line x1="54" y1="214" x2="164" y2="214" stroke="#77776F" strokeWidth="1.2" />
           <rect x="54" y="242" width="102" height="32" fill="#F04427" />
@@ -505,12 +506,25 @@ export const CapabilityInterfaceSpecimen: React.FC<{ capabilityId: string }> = (
         <g>
           {/* Expressive editorial typography + layered interactive canvas */}
           <rect x="44" y="80" width="224" height="152" fill="#252522" />
-          <text x="60" y="142" fill="#F2F1E9" fontFamily="Bricolage Grotesque, sans-serif" fontSize="42" fontWeight="700">
-            SCROLL
-          </text>
-          <text x="60" y="190" fill="none" stroke="#F2F1E9" strokeWidth="1.2" fontFamily="Bricolage Grotesque, sans-serif" fontSize="42" fontWeight="700">
-            MOTION
-          </text>
+          <CompoundSvgText
+            text="SCROLL"
+            x={60}
+            y={104}
+            capHeight={38}
+            letterGap={10}
+            fill="#F2F1E9"
+          />
+          <CompoundSvgText
+            text="MOTION"
+            x={60}
+            y={152}
+            capHeight={38}
+            letterGap={10}
+            fill="none"
+            stroke="#F2F1E9"
+            strokeWidth="1.2"
+            strokeLinejoin="miter"
+          />
 
           <rect x="196" y="156" width="184" height="136" fill="#F2F1E9" stroke="#252522" strokeWidth="1.2" />
           <line x1="196" y1="180" x2="380" y2="180" stroke="#C9C8BE" strokeWidth="0.9" />

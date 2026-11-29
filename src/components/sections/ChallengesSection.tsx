@@ -72,7 +72,6 @@ export const ChallengesSection: React.FC = () => {
       <SectionHeaderBar
         number={siteConfig.challenges.sectionNumber}
         label={siteConfig.challenges.sectionLabel}
-        metaRight="FOUR DIGITAL PRINCIPLES"
       />
 
       {/* Four Modular Web-Design Columns */}
@@ -131,18 +130,6 @@ export const ChallengesSection: React.FC = () => {
                     {item.description}
                   </p>
                 </div>
-
-                {/* Subtle interactive footer detail */}
-                <div className="mt-8 pt-4 border-t border-[#C9C8BE]/80 flex items-center justify-between font-mono text-[10px] tracking-[0.08em] text-[#77776F]">
-                  <span>{item.interactiveHint}</span>
-                  <span
-                    className={`transition-colors duration-200 ${
-                      isHovered ? 'text-[#F04427]' : 'text-[#77776F]'
-                    }`}
-                  >
-                    {isHovered ? 'ACTIVE' : 'INSPECT'}
-                  </span>
-                </div>
               </article>
             );
           })}
@@ -158,14 +145,6 @@ export const ChallengesSection: React.FC = () => {
                 highlightWords={['PURPOSE.']}
                 className="font-display text-[2.5rem] sm:text-[4rem] lg:text-[5.25rem] font-semibold leading-[0.94] tracking-[-0.035em] text-[#252522]"
               />
-            </div>
-            <div className="col-span-12 lg:col-span-3 lg:text-right">
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#77776F]">
-                Next Chapter · Interface Process
-              </p>
-              <p className="mt-1 text-sm text-[#252522]">
-                Watch a website come to life in six stages.
-              </p>
             </div>
           </div>
         </div>

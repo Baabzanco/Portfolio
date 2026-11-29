@@ -167,17 +167,11 @@ export const HeroSection: React.FC = () => {
       >
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-12 items-center gap-y-2 py-3 text-xs">
-            <div className="col-span-12 sm:col-span-6 lg:col-span-5 flex items-center gap-3">
+            <div className="col-span-12 flex items-center gap-3">
               <RegistrationMark accent />
               <span className="font-mono text-[11px] text-[#252522] tracking-[0.06em]">
                 {siteConfig.brand.role}
               </span>
-            </div>
-            <div className="col-span-7 sm:col-span-4 lg:col-span-4 font-mono text-[11px] text-[#77776F] tracking-[0.06em]">
-              {siteConfig.brand.availability}
-            </div>
-            <div className="col-span-5 sm:col-span-2 lg:col-span-3 text-right font-mono text-[11px] text-[#77776F] tracking-[0.1em] tabular-nums">
-              01 · INTRO
             </div>
           </div>
         </div>
@@ -231,8 +225,7 @@ export const HeroSection: React.FC = () => {
                 </button>
               </div>
 
-              <div className="mt-8 flex items-center justify-between gap-4 font-mono text-[11px] tracking-[0.08em] text-[#77776F]">
-                <span>01 CONCEPT → 06 EXPERIENCE</span>
+              <div className="mt-8 flex items-center justify-end gap-4 font-mono text-[11px] tracking-[0.08em] text-[#77776F]">
                 <button
                   type="button"
                   onClick={() => scrollTo('#philosophy', { offset: -64 })}
@@ -276,12 +269,6 @@ export const HeroSection: React.FC = () => {
                 className="relative z-10 h-full w-full p-2 sm:p-4 will-change-transform"
               >
                 <HeroBrowserWireframe />
-              </div>
-
-              {/* Digital UI metadata bar */}
-              <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between font-mono text-[10px] tracking-[0.1em] text-[#252522]/85 bg-[#F2F1E9]/88 px-2.5 py-1 border border-[#C9C8BE]/90">
-                <span>UI 01.A · WIREFRAME TO LIVE INTERFACE</span>
-                <span className="tabular-nums">1440 × 900</span>
               </div>
             </div>
           </div>

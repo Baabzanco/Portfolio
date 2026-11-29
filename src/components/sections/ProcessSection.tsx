@@ -5,6 +5,7 @@ import { siteConfig } from '../../data/siteConfig';
 import { portfolioAssets } from '../../data/assets';
 import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
 import { useSmoothScroll } from '../animations/SmoothScroll';
+import { CompoundSvgText } from '../graphics/UnifiedSvgType';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -235,7 +236,6 @@ export const ProcessSection: React.FC = () => {
       <SectionHeaderBar
         number={siteConfig.process.sectionNumber}
         label={siteConfig.process.sectionLabel}
-        metaRight={isDesktopPinned ? 'SCROLL-PINNED SEQUENCE · 01—06' : 'INTERACTIVE SEQUENCE · 01—06'}
       />
 
       {/* Pinned Viewport Stage */}
@@ -337,11 +337,6 @@ export const ProcessSection: React.FC = () => {
             {/* Right Browser Canvas: 6-Layer Digital Experience Creation SVG */}
             <div className="col-span-12 lg:col-span-8">
               <div className="relative border border-[#C9C8BE] bg-[#E8E7DE]/45 p-3 sm:p-5 lg:p-6">
-                <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#77776F]">
-                  <span>BROWSER CANVAS · FROM WIREFRAME TO EXPERIENCE</span>
-                  <span className="text-[#252522] tabular-nums">{currentStage.coordinates}</span>
-                </div>
-
                 <div className="relative aspect-[16/10] w-full bg-[#F2F1E9] border border-[#C9C8BE] overflow-hidden">
                   <svg
                     ref={svgRef}
@@ -393,9 +388,17 @@ export const ProcessSection: React.FC = () => {
                         https://amirmoradsaleh.com
                       </text>
                       {/* Initial visual direction focal center */}
-                      <text className="p-stage-1-fade" x="428" y="290" textAnchor="middle" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="22" fontWeight="600">
-                        01 · NEW DIGITAL CONCEPT
-                      </text>
+                      <CompoundSvgText
+                        className="p-stage-1-fade"
+                        text="01 · NEW DIGITAL CONCEPT"
+                        x={428}
+                        y={271}
+                        capHeight={19}
+                        letterGap={10}
+                        wordGap={30}
+                        align="center"
+                        fill="#252522"
+                      />
                       <text className="p-stage-1-fade" x="428" y="316" textAnchor="middle" fill="#77776F" fontFamily="IBM Plex Mono, monospace" fontSize="10.5" letterSpacing="0.12em">
                         BLANK BROWSER CANVAS · DEFINE NARRATIVE &amp; DIRECTION
                       </text>
@@ -429,9 +432,16 @@ export const ProcessSection: React.FC = () => {
                       <rect x="49" y="417" width="758" height="116" fill="#E8E7DE" fillOpacity="0.72" />
 
                       {/* Brand & Nav */}
-                      <text className="p-stage-3-item" x="80" y="110" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="13" fontWeight="700" letterSpacing="0.06em">
-                        AURAL STUDIO
-                      </text>
+                      <CompoundSvgText
+                        className="p-stage-3-item"
+                        text="AURAL STUDIO"
+                        x={80}
+                        y={99}
+                        capHeight={11}
+                        letterGap={12}
+                        wordGap={34}
+                        fill="#252522"
+                      />
                       <text className="p-stage-3-item" x="488" y="109" fill="#252522" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="11">
                         Work
                       </text>
@@ -450,15 +460,15 @@ export const ProcessSection: React.FC = () => {
                       <text className="p-stage-3-item" x="80" y="160" fill="#F04427" fontFamily="IBM Plex Mono, monospace" fontSize="9.5" letterSpacing="0.14em">
                         DIGITAL EXPERIENCE
                       </text>
-                      <text className="p-stage-3-item" x="80" y="198" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="29" fontWeight="700">
-                        INTERFACES
-                      </text>
-                      <text className="p-stage-3-item" x="80" y="232" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="29" fontWeight="700">
-                        CRAFTED FOR
-                      </text>
-                      <text className="p-stage-3-item" x="80" y="266" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="29" fontWeight="700">
-                        THE WEB.
-                      </text>
+                      <CompoundSvgText
+                        className="p-stage-3-item"
+                        text={['INTERFACES', 'CRAFTED FOR', 'THE WEB.']}
+                        x={80}
+                        y={174}
+                        capHeight={25}
+                        lineHeight={34}
+                        fill="#252522"
+                      />
 
                       <text className="p-stage-3-item" x="80" y="302" fill="#77776F" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="12">
                         Expressive typography, modular UI grids,
@@ -491,16 +501,30 @@ export const ProcessSection: React.FC = () => {
                       <text className="p-stage-3-item" x="328" y="454" fill="#77776F" fontFamily="IBM Plex Mono, monospace" fontSize="9.5">
                         02 · TYPE SYSTEM
                       </text>
-                      <text className="p-stage-3-item" x="328" y="486" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="16" fontWeight="600">
-                        Bricolage + Mono
-                      </text>
+                      <CompoundSvgText
+                        className="p-stage-3-item"
+                        text="BRICOLAGE + MONO"
+                        x={328}
+                        y={474}
+                        capHeight={12}
+                        letterGap={10}
+                        wordGap={28}
+                        fill="#252522"
+                      />
 
                       <text className="p-stage-3-item" x="582" y="454" fill="#77776F" fontFamily="IBM Plex Mono, monospace" fontSize="9.5">
                         03 · INTERACTION
                       </text>
-                      <text className="p-stage-3-item" x="582" y="486" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="16" fontWeight="600">
-                        Scroll Choreography
-                      </text>
+                      <CompoundSvgText
+                        className="p-stage-3-item"
+                        text="SCROLL CHOREOGRAPHY"
+                        x={582}
+                        y={474}
+                        capHeight={11.5}
+                        letterGap={10}
+                        wordGap={28}
+                        fill="#252522"
+                      />
                     </g>
 
                     {/* ===== STAGE 04: INTERACTION (Active States, Cursor & Hover Paths) ===== */}
@@ -540,15 +564,25 @@ export const ProcessSection: React.FC = () => {
                         <line x1="742" y1="264" x2="916" y2="264" stroke="#C9C8BE" strokeWidth="1" />
                         <rect x="808" y="246" width="42" height="5" rx="2.5" fill="#C9C8BE" />
 
-                        <text className="p-stage-5-item" x="758" y="286" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="10" fontWeight="700">
-                          AURAL STUDIO
-                        </text>
-                        <text className="p-stage-5-item" x="758" y="316" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="17" fontWeight="700">
-                          INTERFACES
-                        </text>
-                        <text className="p-stage-5-item" x="758" y="335" fill="#252522" fontFamily="Bricolage Grotesque, sans-serif" fontSize="17" fontWeight="700">
-                          FOR THE WEB.
-                        </text>
+                        <CompoundSvgText
+                          className="p-stage-5-item"
+                          text="AURAL STUDIO"
+                          x={758}
+                          y={278}
+                          capHeight={8.5}
+                          letterGap={12}
+                          wordGap={30}
+                          fill="#252522"
+                        />
+                        <CompoundSvgText
+                          className="p-stage-5-item"
+                          text={['INTERFACES', 'FOR THE WEB.']}
+                          x={758}
+                          y={301}
+                          capHeight={13.5}
+                          lineHeight={18.5}
+                          fill="#252522"
+                        />
 
                         <rect className="p-stage-5-item" x="758" y="352" width="142" height="114" fill="#E8E7DE" stroke="#252522" strokeWidth="1" />
                         <image
@@ -588,18 +622,6 @@ export const ProcessSection: React.FC = () => {
                       </g>
                     </g>
                   </svg>
-                </div>
-
-                {/* Bottom progress hint */}
-                <div className="mt-3 flex items-center justify-between font-mono text-[10px] tracking-[0.1em] text-[#77776F]">
-                  <span>
-                    {isDesktopPinned
-                      ? 'KEEP SCROLLING TO BUILD THE INTERFACE — SCROLL UP TO REVERSE'
-                      : 'SELECT ANY STAGE ABOVE TO INSPECT THE INTERFACE TRANSFORMATION'}
-                  </span>
-                  <span className="tabular-nums text-[#252522]">
-                    {currentStage.number} / 06
-                  </span>
                 </div>
               </div>
             </div>
