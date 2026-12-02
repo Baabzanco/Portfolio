@@ -1,15 +1,15 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { siteConfig } from '../../data/siteConfig';
 import { portfolioAssets } from '../../data/assets';
 import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
 import { useSmoothScroll } from '../animations/SmoothScroll';
 import { CompoundSvgText } from '../graphics/UnifiedSvgType';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STAGES = siteConfig.process.stages;
+const STAGE_COUNT = 6;
 
 export const ProcessSection: React.FC = () => {
   const uid = useId().replace(/:/g, '');
@@ -25,6 +25,8 @@ export const ProcessSection: React.FC = () => {
   const [isDesktopPinned, setIsDesktopPinned] = useState(false);
 
   const { scrollTo, reducedMotion } = useSmoothScroll();
+  const { t, isRtl } = useLanguage();
+  const stages = t.process.stages;
 
   /**
    * 6-Stage Scroll-Scrubbed Website Creation Timeline:
@@ -120,11 +122,13 @@ export const ProcessSection: React.FC = () => {
     }
     tl.to(s2Group, { opacity: 0.25, duration: 0.7 }, 5.18);
     tl.to(s4Group, { opacity: 0.55, duration: 0.7 }, 5.22);
+    // Brief hold once Stage 06 finishes so the final revealed website settles before unpinning
+    tl.to({}, { duration: 0.35 }, 6.0);
 
     return tl;
   };
 
-  const mobileTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const fallbackTimelineRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const pinEl = pinContainerRef.current;
@@ -139,21 +143,22 @@ export const ProcessSection: React.FC = () => {
         isMobile: '(max-width: 1023px)',
       },
       (context) => {
-        const isDesktop = Boolean(context.conditions?.isDesktop) && !reducedMotion;
-        setIsDesktopPinned(isDesktop);
+        const isDesktop = Boolean(context.conditions?.isDesktop);
+        const shouldPin = !reducedMotion;
+        setIsDesktopPinned(shouldPin);
 
         const tl = buildStageTimeline(svg);
 
-        if (isDesktop) {
+        if (shouldPin) {
           let lastStageIndex = 0;
 
           const st = ScrollTrigger.create({
             trigger: pinEl,
             start: 'top top',
-            end: '+=4200',
+            end: isDesktop ? '+=4200' : '+=2400',
             pin: true,
             pinSpacing: true,
-            scrub: 0.65,
+            scrub: isDesktop ? 0.65 : 0.5,
             anticipatePin: 1,
             onUpdate: (self) => {
               tl.progress(self.progress);
@@ -163,8 +168,8 @@ export const ProcessSection: React.FC = () => {
               }
 
               const nextStage = Math.min(
-                STAGES.length - 1,
-                Math.floor(self.progress * STAGES.length)
+                STAGE_COUNT - 1,
+                Math.floor(self.progress * STAGE_COUNT)
               );
               if (nextStage !== lastStageIndex) {
                 lastStageIndex = nextStage;
@@ -181,15 +186,15 @@ export const ProcessSection: React.FC = () => {
             scrollTriggerRef.current = null;
           };
         } else {
-          mobileTimelineRef.current = tl;
-          tl.progress((activeStage + 1) / STAGES.length);
+          fallbackTimelineRef.current = tl;
+          tl.progress((activeStage + 1) / STAGE_COUNT);
           if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleX(${(activeStage + 1) / STAGES.length})`;
+            progressBarRef.current.style.transform = `scaleX(${(activeStage + 1) / STAGE_COUNT})`;
           }
 
           return () => {
             tl.kill();
-            mobileTimelineRef.current = null;
+            fallbackTimelineRef.current = null;
           };
         }
       }
@@ -199,12 +204,12 @@ export const ProcessSection: React.FC = () => {
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (isDesktopPinned || !mobileTimelineRef.current) return;
-    const targetProgress = (activeStage + 1) / STAGES.length;
+    if (isDesktopPinned || !fallbackTimelineRef.current) return;
+    const targetProgress = (activeStage + 1) / STAGE_COUNT;
     if (reducedMotion) {
-      mobileTimelineRef.current.progress(targetProgress);
+      fallbackTimelineRef.current.progress(targetProgress);
     } else {
-      gsap.to(mobileTimelineRef.current, {
+      gsap.to(fallbackTimelineRef.current, {
         progress: targetProgress,
         duration: 0.65,
         ease: 'power3.out',
@@ -218,7 +223,7 @@ export const ProcessSection: React.FC = () => {
   const handleStageSelect = (index: number) => {
     if (isDesktopPinned && scrollTriggerRef.current) {
       const st = scrollTriggerRef.current;
-      const targetProgress = (index + 0.55) / STAGES.length;
+      const targetProgress = (index + 0.55) / STAGE_COUNT;
       const targetScroll = st.start + (st.end - st.start) * targetProgress;
       scrollTo(targetScroll, { offset: 0 });
     } else {
@@ -226,7 +231,7 @@ export const ProcessSection: React.FC = () => {
     }
   };
 
-  const currentStage = STAGES[activeStage];
+  const currentStage = stages[activeStage] || stages[0];
 
   return (
     <section
@@ -234,54 +239,54 @@ export const ProcessSection: React.FC = () => {
       className="relative z-10 border-b border-[#C9C8BE] bg-[#F2F1E9]"
     >
       <SectionHeaderBar
-        number={siteConfig.process.sectionNumber}
-        label={siteConfig.process.sectionLabel}
+        number={t.process.sectionNumber}
+        label={t.process.sectionLabel}
       />
 
       {/* Pinned Viewport Stage */}
       <div
         ref={pinContainerRef}
-        className="relative min-h-[auto] lg:min-h-screen flex flex-col justify-between bg-[#F2F1E9] pt-14 lg:pt-16"
+        className="relative h-[100svh] lg:h-auto lg:min-h-screen flex flex-col justify-between bg-[#F2F1E9] pt-14 lg:pt-16 overflow-hidden"
       >
         {/* Continuous top scroll progress bar */}
-        <div className="h-[2px] w-full bg-[#C9C8BE]/60 overflow-hidden">
+        <div className="h-[2px] w-full bg-[#C9C8BE]/60 overflow-hidden shrink-0">
           <div
             ref={progressBarRef}
-            className="h-full w-full origin-left bg-[#F04427] will-change-transform"
+            className="h-full w-full origin-left rtl:origin-right bg-[#F04427] will-change-transform"
             style={{ transform: 'scaleX(0.16)' }}
           />
         </div>
 
-        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 py-8 lg:py-10 flex-1 flex flex-col justify-center">
-          <div className="grid grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 py-3 sm:py-5 lg:py-10 flex-1 flex flex-col justify-center min-h-0">
+          <div className="grid grid-cols-12 gap-3 sm:gap-5 lg:gap-10 items-center">
             {/* Left Ledger: 6-Stage Digital Process Index */}
             <div className="col-span-12 lg:col-span-4 flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F04427]">
+                <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#F04427]">
                   <RegistrationMark accent />
-                  <span>Stage {currentStage.number} of 06</span>
+                  <span>{t.process.stageOfLabel(currentStage.number, t.process.totalStages)}</span>
                 </div>
 
-                <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[#252522]">
+                <h2 className="mt-1.5 lg:mt-3 font-display text-xl sm:text-3xl lg:text-[2.75rem] font-semibold leading-[1.04] tracking-[-0.03em] text-[#252522]">
                   {currentStage.title}
                 </h2>
 
-                <p className="mt-2 font-mono text-xs uppercase tracking-[0.1em] text-[#77776F]">
+                <p className="mt-1 lg:mt-2 font-mono text-[11px] sm:text-xs uppercase tracking-[0.1em] text-[#77776F]">
                   {currentStage.subtitle}
                 </p>
 
-                <p className="mt-4 text-[15px] leading-[1.65] text-[#252522]/85 min-h-[4.5rem]">
+                <p className="mt-1.5 lg:mt-4 text-xs sm:text-sm lg:text-[15px] leading-[1.55] lg:leading-[1.65] text-[#252522]/85 line-clamp-2 lg:line-clamp-none lg:min-h-[4.5rem]">
                   {currentStage.description}
                 </p>
               </div>
 
-              {/* Clickable 6-Stage Stepper */}
+              {/* Clickable 6-Stage Stepper: compact 3x2 grid on mobile, vertical ledger on desktop */}
               <div
                 role="tablist"
-                aria-label="Digital creation process stages"
-                className="mt-8 border-t border-[#C9C8BE] divide-y divide-[#C9C8BE]/70"
+                aria-label={isRtl ? 'مراحل خلق تجربه دیجیتال' : 'Digital creation process stages'}
+                className="mt-2.5 sm:mt-4 lg:mt-8 grid grid-cols-3 lg:grid-cols-1 gap-1 lg:gap-0 border-t border-[#C9C8BE] pt-2 lg:pt-0 lg:divide-y lg:divide-[#C9C8BE]/70"
               >
-                {STAGES.map((stage, idx) => {
+                {stages.map((stage, idx) => {
                   const isActive = idx === activeStage;
                   const isPassed = idx < activeStage;
                   return (
@@ -292,15 +297,15 @@ export const ProcessSection: React.FC = () => {
                       aria-selected={isActive}
                       onClick={() => handleStageSelect(idx)}
                       data-cursor="link"
-                      className={`w-full py-2.5 px-2 flex items-center justify-between text-left transition-colors duration-200 cursor-pointer ${
+                      className={`w-full py-1.5 px-2 lg:py-2.5 lg:px-2 flex items-center justify-between gap-1 text-start border border-[#C9C8BE]/60 lg:border-0 transition-colors duration-200 cursor-pointer ${
                         isActive
-                          ? 'bg-[#E8E7DE]/90 text-[#252522]'
+                          ? 'bg-[#E8E7DE]/90 text-[#252522] border-[#252522]/40'
                           : 'hover:bg-[#E8E7DE]/45 text-[#77776F]'
                       }`}
                     >
-                      <span className="flex items-center gap-3">
+                      <span className="flex items-center gap-1.5 lg:gap-3 min-w-0">
                         <span
-                          className={`font-mono text-[11px] tabular-nums ${
+                          className={`font-mono text-[10px] lg:text-[11px] tabular-nums shrink-0 ${
                             isActive
                               ? 'text-[#F04427] font-medium'
                               : isPassed
@@ -311,7 +316,7 @@ export const ProcessSection: React.FC = () => {
                           {stage.number}
                         </span>
                         <span
-                          className={`font-display text-sm tracking-[0.04em] ${
+                          className={`font-display text-[11px] sm:text-xs lg:text-sm tracking-[0.02em] lg:tracking-[0.04em] truncate ${
                             isActive ? 'font-semibold text-[#252522]' : 'font-normal'
                           }`}
                         >
@@ -320,7 +325,7 @@ export const ProcessSection: React.FC = () => {
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`h-1.5 w-1.5 transition-colors ${
+                        className={`h-1.5 w-1.5 shrink-0 transition-colors ${
                           isActive
                             ? 'bg-[#F04427]'
                             : isPassed
@@ -334,9 +339,12 @@ export const ProcessSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Browser Canvas: 6-Layer Digital Experience Creation SVG */}
+            {/* Browser Canvas: 6-Layer Digital Experience Creation SVG */}
             <div className="col-span-12 lg:col-span-8">
-              <div className="relative border border-[#C9C8BE] bg-[#E8E7DE]/45 p-3 sm:p-5 lg:p-6">
+              <div
+                dir="ltr"
+                className="relative mx-auto w-full max-w-[calc(42svh*1.6)] lg:max-w-none border border-[#C9C8BE] bg-[#E8E7DE]/45 p-2 sm:p-4 lg:p-6"
+              >
                 <div className="relative aspect-[16/10] w-full bg-[#F2F1E9] border border-[#C9C8BE] overflow-hidden">
                   <svg
                     ref={svgRef}

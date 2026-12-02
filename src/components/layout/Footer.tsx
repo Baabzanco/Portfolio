@@ -2,10 +2,10 @@ import React, { useEffect, useId, useRef } from 'react';
 import gsap from 'gsap';
 import { ArrowUp } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { siteConfig } from '../../data/siteConfig';
 import { useSmoothScroll } from '../animations/SmoothScroll';
 import { RegistrationMark } from './GridSystem';
 import { buildCompoundTextPath } from '../graphics/UnifiedSvgType';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const FOOTER_WORDMARK_PATH = buildCompoundTextPath('AMIR MORADSALEH', {
   x: 600,
@@ -30,6 +30,7 @@ export const Footer: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { scrollTo, reducedMotion } = useSmoothScroll();
+  const { t, isRtl } = useLanguage();
 
   useEffect(() => {
     const svg = wordmarkRef.current;
@@ -161,24 +162,24 @@ export const Footer: React.FC = () => {
           <div className="col-span-12 lg:col-span-4">
             <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#77776F]">
               <RegistrationMark accent />
-              <span>10 · Digital Index</span>
+              <span>{t.footer.indexLabel}</span>
             </div>
             <p className="mt-4 font-display text-lg font-semibold tracking-[0.04em] text-[#252522]">
-              {siteConfig.brand.name}
+              {t.brand.name}
             </p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#77776F]">
-              {siteConfig.brand.role}. Crafting expressive visual systems, motion choreography, and interactive websites.
+              {t.footer.description}
             </p>
           </div>
 
           {/* Col 2: Navigation */}
           <div className="col-span-6 sm:col-span-4 lg:col-span-3">
             <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#77776F]">
-              Navigation
+              {t.footer.navigationTitle}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {siteConfig.navigation.map((item) => (
-                <li key={item.label}>
+              {t.nav.items.map((item) => (
+                <li key={item.href}>
                   <a
                     href={item.href}
                     onClick={(e) => handleNavClick(e, item.href)}
@@ -192,13 +193,13 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Col 3: Social Placeholders */}
+          {/* Col 3: Social Channels */}
           <div className="col-span-6 sm:col-span-4 lg:col-span-3">
             <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#77776F]">
-              Channels
+              {t.footer.channelsTitle}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {siteConfig.contact.socials.map((social) => (
+              {t.contact.socials.map((social) => (
                 <li key={social.label}>
                   <a
                     href={social.href}
@@ -208,7 +209,7 @@ export const Footer: React.FC = () => {
                   >
                     <span>{social.label}</span>
                     <span className="font-mono text-[10px] text-[#77776F]">
-                      ↗
+                      {isRtl ? '↖' : '↗'}
                     </span>
                   </a>
                 </li>
@@ -218,16 +219,17 @@ export const Footer: React.FC = () => {
 
           {/* Col 4: Direct Contact + Back to Top */}
           <div className="col-span-12 sm:col-span-4 lg:col-span-2 flex flex-col justify-between items-start lg:items-end">
-            <div className="lg:text-right">
+            <div className="lg:text-end">
               <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#77776F]">
-                Direct
+                {t.footer.directTitle}
               </h3>
               <a
-                href={`mailto:${siteConfig.contact.emailPlaceholder}`}
+                href={`mailto:${t.contact.email}`}
+                dir="ltr"
                 data-cursor="link"
                 className="mt-4 inline-block text-sm text-[#252522] hover:text-[#F04427] transition-colors break-all"
               >
-                {siteConfig.contact.emailPlaceholder}
+                {t.contact.email}
               </a>
             </div>
 
@@ -237,7 +239,7 @@ export const Footer: React.FC = () => {
               data-cursor="link"
               className="mt-8 inline-flex items-center gap-2 border border-[#C9C8BE] px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#252522] hover:border-[#252522] hover:bg-[#252522] hover:text-[#F2F1E9] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>Top</span>
+              <span>{t.footer.topButton}</span>
               <ArrowUp className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -246,7 +248,10 @@ export const Footer: React.FC = () => {
 
       {/* Signature Oversized Outlined Editorial Wordmark with Organic Ink Reveal */}
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 pt-8 pb-6">
-        <div className="border border-[#C9C8BE] bg-[#E8E7DE]/35 px-2 sm:px-4 py-4 sm:py-6 overflow-hidden">
+        <div
+          dir="ltr"
+          className="border border-[#C9C8BE] bg-[#E8E7DE]/35 px-2 sm:px-4 py-4 sm:py-6 overflow-hidden"
+        >
           <svg
             ref={wordmarkRef}
             viewBox="0 0 1200 230"
@@ -255,7 +260,7 @@ export const Footer: React.FC = () => {
             data-cursor="ink"
             className="w-full h-auto select-none cursor-crosshair"
             role="img"
-            aria-label="AMIR MORADSALEH oversized outlined typography wordmark with interactive cursor ink reveal"
+            aria-label="AMIR MORADSALEH"
           >
             <defs>
               <filter
@@ -333,12 +338,8 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Copyright Strip */}
         <div className="mt-5 pb-4 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-[#77776F]">
-          <span>
-            © {siteConfig.brand.year} {siteConfig.brand.name}. All rights reserved.
-          </span>
-          <span>
-            FROM WIREFRAME TO EXPERIENCE · DIGITAL PORTFOLIO
-          </span>
+          <span>{t.footer.copyright}</span>
+          <span>{t.footer.tagline}</span>
         </div>
       </div>
     </footer>

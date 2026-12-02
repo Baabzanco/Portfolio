@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
-import { siteConfig } from '../../data/siteConfig';
 import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
 import { CapabilityInterfaceSpecimen } from '../graphics/DigitalInterfaceGraphics';
 import { TextReveal } from '../animations/TextReveal';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export const CapabilitiesSection: React.FC = () => {
-  const [activeId, setActiveId] = useState<string>(siteConfig.capabilities.items[0].id);
+  const { t } = useLanguage();
+  const items = t.capabilities.items;
+  const [activeId, setActiveId] = useState<string>(items[0].id);
 
   const activeCapability =
-    siteConfig.capabilities.items.find((item) => item.id === activeId) ||
-    siteConfig.capabilities.items[0];
+    items.find((item) => item.id === activeId) || items[0];
 
   return (
     <section
@@ -18,25 +19,25 @@ export const CapabilitiesSection: React.FC = () => {
       className="relative z-10 border-b border-[#C9C8BE]"
     >
       <SectionHeaderBar
-        number={siteConfig.capabilities.sectionNumber}
-        label={siteConfig.capabilities.sectionLabel}
+        number={t.capabilities.sectionNumber}
+        label={t.capabilities.sectionLabel}
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
         <div className="grid grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Modular Editorial Accordion */}
+          {/* Modular Editorial Accordion */}
           <div className="col-span-12 lg:col-span-7">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F04427] mb-4">
-              What I Do
+              {t.capabilities.eyebrow}
             </p>
             <TextReveal
               as="h2"
-              text="SYSTEMS, INTERFACES & INTERACTIVE CRAFT."
+              text={t.capabilities.headline}
               className="font-display text-[2.2rem] sm:text-[3.1rem] lg:text-[3.75rem] font-semibold leading-[0.98] tracking-[-0.03em] text-[#252522]"
             />
 
             <div className="mt-10 border-t border-[#C9C8BE] divide-y divide-[#C9C8BE]">
-              {siteConfig.capabilities.items.map((item) => {
+              {items.map((item) => {
                 const isOpen = item.id === activeId;
                 return (
                   <div
@@ -50,7 +51,7 @@ export const CapabilitiesSection: React.FC = () => {
                       onClick={() => setActiveId(item.id)}
                       aria-expanded={isOpen}
                       data-cursor="link"
-                      className="w-full py-6 px-3 sm:px-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                      className="w-full py-6 px-3 sm:px-5 flex items-center justify-between gap-4 text-start cursor-pointer"
                     >
                       <div className="flex items-baseline gap-4 sm:gap-6">
                         <span
@@ -86,7 +87,7 @@ export const CapabilitiesSection: React.FC = () => {
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <div className="px-3 sm:px-5 pb-7 pt-1 sm:pl-[4.25rem]">
+                        <div className="px-3 sm:px-5 pb-7 pt-1 sm:ps-[4.25rem]">
                           <p className="text-[15px] font-medium text-[#252522]">
                             {item.shortDescription}
                           </p>
@@ -117,18 +118,25 @@ export const CapabilitiesSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Synced Live Digital Interface Specimen */}
+          {/* Synced Live Digital Interface Specimen */}
           <div className="col-span-12 lg:col-span-5 lg:sticky lg:top-24">
             <div className="border border-[#C9C8BE] bg-[#E8E7DE]/50 p-5 sm:p-6">
-              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#77776F] mb-4">
+              <div className="flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.12em] text-[#77776F] mb-4">
                 <span className="flex items-center gap-2">
                   <RegistrationMark accent />
-                  <span>DISCIPLINE {activeCapability.number}</span>
+                  <span>
+                    {t.capabilities.disciplinePrefix} {activeCapability.number}
+                  </span>
                 </span>
-                <span className="text-[#252522]">{activeCapability.diagramSpec}</span>
+                <span dir="ltr" className="text-[#252522]">
+                  {activeCapability.diagramSpec}
+                </span>
               </div>
 
-              <div className="aspect-[42/34] w-full bg-[#F2F1E9] border border-[#C9C8BE] p-3">
+              <div
+                dir="ltr"
+                className="aspect-[42/34] w-full bg-[#F2F1E9] border border-[#C9C8BE] p-3"
+              >
                 <CapabilityInterfaceSpecimen capabilityId={activeCapability.id} />
               </div>
 

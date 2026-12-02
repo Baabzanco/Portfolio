@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { siteConfig } from '../../data/siteConfig';
 import { SectionHeaderBar } from '../layout/GridSystem';
 import { ChallengeInterfaceDiagram } from '../graphics/DigitalInterfaceGraphics';
 import { TextReveal } from '../animations/TextReveal';
 import { useSmoothScroll } from '../animations/SmoothScroll';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +13,7 @@ export const ChallengesSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const { reducedMotion } = useSmoothScroll();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -70,14 +71,14 @@ export const ChallengesSection: React.FC = () => {
       className="relative z-10 border-b border-[#C9C8BE]"
     >
       <SectionHeaderBar
-        number={siteConfig.challenges.sectionNumber}
-        label={siteConfig.challenges.sectionLabel}
+        number={t.challenges.sectionNumber}
+        label={t.challenges.sectionLabel}
       />
 
       {/* Four Modular Web-Design Columns */}
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-b border-[#C9C8BE]">
-          {siteConfig.challenges.items.map((item, idx) => {
+          {t.challenges.items.map((item, idx) => {
             const isHovered = hoveredId === item.id;
             return (
               <article
@@ -89,8 +90,8 @@ export const ChallengesSection: React.FC = () => {
                 tabIndex={0}
                 data-cursor="interactive"
                 className={`challenge-column group relative flex flex-col justify-between p-6 sm:p-8 transition-colors duration-300 outline-none ${
-                  idx < 3 ? 'lg:border-r lg:border-[#C9C8BE]' : ''
-                } ${idx % 2 === 0 ? 'sm:border-r sm:border-[#C9C8BE] lg:border-r' : ''} ${
+                  idx < 3 ? 'lg:border-e lg:border-[#C9C8BE]' : ''
+                } ${idx % 2 === 0 ? 'sm:border-e sm:border-[#C9C8BE] lg:border-e' : ''} ${
                   idx < 2 ? 'border-b sm:border-b lg:border-b-0 border-[#C9C8BE]' : idx === 2 ? 'border-b sm:border-b-0 border-[#C9C8BE]' : ''
                 } ${isHovered ? 'bg-[#E8E7DE]/75' : 'bg-transparent'}`}
               >
@@ -109,7 +110,7 @@ export const ChallengesSection: React.FC = () => {
                   </div>
 
                   {/* Unique Web-Design UI Illustration */}
-                  <div className="my-7 aspect-[13/9] w-full bg-[#F2F1E9]/85 border border-[#C9C8BE] p-2">
+                  <div dir="ltr" className="my-7 aspect-[13/9] w-full bg-[#F2F1E9]/85 border border-[#C9C8BE] p-2">
                     <ChallengeInterfaceDiagram
                       type={item.id as 'clarity' | 'structure' | 'interaction' | 'performance'}
                       active={isHovered}
@@ -141,8 +142,8 @@ export const ChallengesSection: React.FC = () => {
             <div className="col-span-12 lg:col-span-9">
               <TextReveal
                 as="h2"
-                text={siteConfig.challenges.closingStatement}
-                highlightWords={['PURPOSE.']}
+                text={t.challenges.closingStatement}
+                highlightWords={t.challenges.highlightWords}
                 className="font-display text-[2.5rem] sm:text-[4rem] lg:text-[5.25rem] font-semibold leading-[0.94] tracking-[-0.035em] text-[#252522]"
               />
             </div>

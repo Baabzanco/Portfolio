@@ -6,11 +6,20 @@ import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
 import { portfolioAssets } from '../../data/assets';
 import { TextReveal } from '../animations/TextReveal';
 import { useSmoothScroll } from '../animations/SmoothScroll';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
 type InspectMode = 'surface' | 'grid' | 'motion';
+
+const viewportIcons: Record<ViewportMode, React.ComponentType<{ className?: string }>> = {
+  desktop: Monitor,
+  tablet: Tablet,
+  mobile: Smartphone,
+};
+
+const faDigits = ['۰۱', '۰۲', '۰۳'];
 
 export const ExperienceSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -22,9 +31,10 @@ export const ExperienceSection: React.FC = () => {
   const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
   const [inspectMode, setInspectMode] = useState<InspectMode>('surface');
   const [activeSpecimenIdx, setActiveSpecimenIdx] = useState(0);
-  const [activeNavTab, setActiveNavTab] = useState('Work');
+  const [activeNavTabIdx, setActiveNavTabIdx] = useState(0);
 
   const { reducedMotion } = useSmoothScroll();
+  const { t, isRtl } = useLanguage();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -101,25 +111,13 @@ export const ExperienceSection: React.FC = () => {
         ? 'max-w-[640px]'
         : 'max-w-[340px]';
 
-  const specimens = [
-    {
-      label: 'Responsive Grid',
-      metric: '12 Columns · Fluid Breakpoints',
-      headline: 'Modular web layouts adapt seamlessly across desktop, tablet, and mobile.',
-    },
-    {
-      label: 'Interactive States',
-      metric: '180ms Ease · GPU Composited',
-      headline: 'Hover feedback, focus states, and micro-motion guide attention naturally.',
-    },
-    {
-      label: 'Typography Scale',
-      metric: 'Ratio 1.414 · Balanced Measure',
-      headline: 'Expressive display headlines paired with calm, scannable interface copy.',
-    },
-  ];
+  const specimens = t.experience.specimens;
+  const previewNavItems = t.experience.previewNavItems;
+  const activeNavTab = previewNavItems[activeNavTabIdx] || previewNavItems[0];
+  const activeInspectLabel =
+    t.experience.inspectModes.find((m) => m.id === inspectMode)?.label || inspectMode;
 
-  const previewNavItems = ['Work', 'Systems', 'Motion'];
+  const formatIndex = (idx: number) => (isRtl ? faDigits[idx] ?? String(idx + 1) : `0${idx + 1}`);
 
   return (
     <section
@@ -128,8 +126,8 @@ export const ExperienceSection: React.FC = () => {
       className="relative z-10 border-b border-[#C9C8BE] bg-[#E8E7DE]/45"
     >
       <SectionHeaderBar
-        number="06"
-        label="The Digital Experience"
+        number={t.experience.sectionNumber}
+        label={t.experience.sectionLabel}
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
@@ -137,16 +135,16 @@ export const ExperienceSection: React.FC = () => {
         <div className="grid grid-cols-12 gap-8 items-end pb-10 border-b border-[#C9C8BE]">
           <div className="col-span-12 lg:col-span-7">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F04427] mb-4">
-              Design × Frontend Engineering
+              {t.experience.eyebrow}
             </p>
             <TextReveal
               as="h2"
-              text="DESIGN IS NOT STATIC."
-              highlightWords={['STATIC.']}
+              text={t.experience.headline}
+              highlightWords={t.experience.highlightWords}
               className="font-display text-[2.4rem] sm:text-[3.6rem] lg:text-[4.6rem] font-semibold leading-[0.95] tracking-[-0.03em] text-[#252522]"
             />
             <p className="mt-5 max-w-xl text-[15px] leading-[1.65] text-[#77776F]">
-              Great websites come alive through responsive breakpoints, thoughtful UI tokens, and deliberate motion. Switch viewports and inspect the live interface layers below.
+              {t.experience.intro}
             </p>
           </div>
 
@@ -154,46 +152,37 @@ export const ExperienceSection: React.FC = () => {
           <div className="col-span-12 lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-4 lg:items-end xl:justify-end">
             <div>
               <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[#77776F] mb-2">
-                Responsive Viewport
+                {t.experience.viewportLabel}
               </span>
               <div className="inline-flex border border-[#C9C8BE] bg-[#F2F1E9]">
-                {(
-                  [
-                    { id: 'desktop', label: 'Desktop', Icon: Monitor },
-                    { id: 'tablet', label: 'Tablet', Icon: Tablet },
-                    { id: 'mobile', label: 'Mobile', Icon: Smartphone },
-                  ] as const
-                ).map(({ id, label, Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setViewportMode(id)}
-                    data-cursor="link"
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      viewportMode === id
-                        ? 'bg-[#252522] text-[#F2F1E9]'
-                        : 'text-[#77776F] hover:text-[#252522]'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{label}</span>
-                  </button>
-                ))}
+                {t.experience.viewports.map(({ id, label }) => {
+                  const Icon = viewportIcons[id];
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setViewportMode(id)}
+                      data-cursor="link"
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        viewportMode === id
+                          ? 'bg-[#252522] text-[#F2F1E9]'
+                          : 'text-[#77776F] hover:text-[#252522]'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div>
               <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[#77776F] mb-2">
-                UI Inspector
+                {t.experience.inspectorLabel}
               </span>
               <div className="inline-flex border border-[#C9C8BE] bg-[#F2F1E9]">
-                {(
-                  [
-                    { id: 'surface', label: 'Live UI' },
-                    { id: 'grid', label: 'Grid' },
-                    { id: 'motion', label: 'Motion' },
-                  ] as const
-                ).map(({ id, label }) => (
+                {t.experience.inspectModes.map(({ id, label }) => (
                   <button
                     key={id}
                     type="button"
@@ -220,38 +209,36 @@ export const ExperienceSection: React.FC = () => {
           onPointerLeave={handlePointerLeave}
           className="relative mt-10 lg:mt-14 border border-[#C9C8BE] bg-[#F2F1E9] ui-canvas-grid p-5 sm:p-8 lg:p-14 overflow-hidden"
         >
-          {/* Floating Left Design Token Card (Parallax) */}
+          {/* Floating Start-Side Design Token Card (Parallax) */}
           <div
             ref={floatCardARef}
-            className="hidden xl:block absolute left-8 top-10 z-20 w-56 border border-[#252522] bg-[#F2F1E9] p-4 shadow-[6px_6px_0_rgba(37,37,34,0.08)]"
+            className="hidden xl:block absolute start-8 top-10 z-20 w-56 border border-[#252522] bg-[#F2F1E9] p-4 shadow-[6px_6px_0_rgba(37,37,34,0.08)]"
           >
             <div className="flex items-center justify-between font-mono text-[10px] text-[#F04427]">
-              <span>DESIGN TOKENS</span>
+              <span>{t.experience.tokensTitle}</span>
               <RegistrationMark accent />
             </div>
             <div className="mt-3 flex items-center gap-2">
               <span className="h-4 w-4 bg-[#F2F1E9] border border-[#252522]" title="#F2F1E9" />
               <span className="h-4 w-4 bg-[#252522]" title="#252522" />
               <span className="h-4 w-4 bg-[#F04427]" title="#F04427" />
-              <span className="font-mono text-[10px] text-[#77776F] ml-1">3 CORE</span>
+              <span className="font-mono text-[10px] text-[#77776F] ms-1">
+                {t.experience.tokensCore}
+              </span>
             </div>
             <p className="mt-2 font-mono text-[11px] text-[#252522] tabular-nums">
-              {viewportMode === 'desktop'
-                ? '1440px · 12-Col Layout'
-                : viewportMode === 'tablet'
-                  ? '834px · 8-Col Layout'
-                  : '390px · 4-Col Stack'}
+              {t.experience.viewportMetrics[viewportMode]}
             </p>
           </div>
 
-          {/* Floating Right Motion Spec Card (Parallax) */}
+          {/* Floating End-Side Motion Spec Card (Parallax) */}
           <div
             ref={floatCardBRef}
-            className="hidden xl:block absolute right-8 bottom-10 z-20 w-60 border border-[#C9C8BE] bg-[#252522] text-[#F2F1E9] p-4"
+            className="hidden xl:block absolute end-8 bottom-10 z-20 w-60 border border-[#C9C8BE] bg-[#252522] text-[#F2F1E9] p-4"
           >
             <div className="flex items-center justify-between font-mono text-[10px] text-[#F04427]">
-              <span>MOTION SPEC</span>
-              <span>60 FPS</span>
+              <span>{t.experience.motionSpecTitle}</span>
+              <span>{t.experience.motionFps}</span>
             </div>
             <p className="mt-2 font-display text-sm font-medium">
               {specimens[activeSpecimenIdx].label}
@@ -273,27 +260,33 @@ export const ExperienceSection: React.FC = () => {
                 <span className="h-2.5 w-2.5 rounded-full border border-[#252522]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#F04427]" />
               </div>
-              <div className="font-mono text-[10px] tracking-[0.08em] text-[#77776F] truncate px-3">
+              <div
+                dir="ltr"
+                className="font-mono text-[10px] tracking-[0.08em] text-[#77776F] truncate px-3"
+              >
                 amirmoradsaleh.com / preview / {viewportMode}
               </div>
               <div className="font-mono text-[10px] text-[#252522] uppercase">
-                {inspectMode}
+                {activeInspectLabel}
               </div>
             </div>
 
             {/* Simulated Live Website Header Navigation */}
             <div className="flex items-center justify-between border-b border-[#C9C8BE] px-5 sm:px-7 py-3 bg-[#F2F1E9]">
-              <span className="font-display text-xs font-bold tracking-[0.08em] text-[#252522]">
+              <span
+                dir="ltr"
+                className="font-display text-xs font-bold tracking-[0.08em] text-[#252522]"
+              >
                 AMIR.UI
               </span>
               <div className="flex items-center gap-4">
-                {previewNavItems.map((tab) => (
+                {previewNavItems.map((tab, idx) => (
                   <button
                     key={tab}
                     type="button"
-                    onClick={() => setActiveNavTab(tab)}
+                    onClick={() => setActiveNavTabIdx(idx)}
                     className={`font-mono text-[10px] uppercase tracking-[0.1em] pb-0.5 transition-colors cursor-pointer ${
-                      activeNavTab === tab
+                      activeNavTabIdx === idx
                         ? 'text-[#F04427] border-b border-[#F04427]'
                         : 'text-[#77776F] hover:text-[#252522]'
                     }`}
@@ -350,12 +343,14 @@ export const ExperienceSection: React.FC = () => {
               >
                 <div
                   className={
-                    viewportMode === 'mobile' ? 'col-span-1' : 'col-span-7 flex flex-col justify-between'
+                    viewportMode === 'mobile'
+                      ? 'col-span-1'
+                      : 'col-span-7 flex flex-col justify-between'
                   }
                 >
                   <div>
                     <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F04427]">
-                      {activeNavTab} · Specimen 0{activeSpecimenIdx + 1}
+                      {activeNavTab} · {t.experience.specimenPrefix} {formatIndex(activeSpecimenIdx)}
                     </span>
                     <h3 className="mt-2 font-display text-xl sm:text-2xl font-semibold leading-tight text-[#252522]">
                       {specimens[activeSpecimenIdx].headline}
@@ -376,13 +371,13 @@ export const ExperienceSection: React.FC = () => {
                             : 'border-[#C9C8BE] bg-transparent text-[#252522] hover:border-[#F04427]'
                         }`}
                       >
-                        0{idx + 1} · {spec.label}
+                        {formatIndex(idx)} · {spec.label}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Right Media Preview inside Browser Frame */}
+                {/* Media Preview inside Browser Frame */}
                 <div
                   className={
                     viewportMode === 'mobile' ? 'col-span-1' : 'col-span-5'
@@ -391,7 +386,7 @@ export const ExperienceSection: React.FC = () => {
                   <div className="relative aspect-[4/3] border border-[#C9C8BE] bg-[#E8E7DE] overflow-hidden">
                     <img
                       src={portfolioAssets.workExperimentalInterfaceUi}
-                      alt="Layered interactive browser windows and responsive mobile design preview"
+                      alt={specimens[activeSpecimenIdx].headline}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       className={`h-full w-full object-cover transition-all duration-500 ${
@@ -400,7 +395,7 @@ export const ExperienceSection: React.FC = () => {
                           : 'opacity-100 scale-100'
                       }`}
                     />
-                    <div className="absolute bottom-2 left-2 bg-[#F2F1E9]/92 px-2 py-0.5 font-mono text-[9px] text-[#252522] border border-[#C9C8BE]">
+                    <div className="absolute bottom-2 start-2 bg-[#F2F1E9]/92 px-2 py-0.5 font-mono text-[9px] text-[#252522] border border-[#C9C8BE]">
                       {specimens[activeSpecimenIdx].metric}
                     </div>
                   </div>

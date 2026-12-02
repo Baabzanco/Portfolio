@@ -1,32 +1,40 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { getProjectBySlug, projects } from '../data/projects';
 import { RegistrationMark, SectionHeaderBar } from '../components/layout/GridSystem';
 import { TextReveal } from '../components/animations/TextReveal';
 import { InkReveal } from '../components/animations/InkReveal';
+import { useLanguage } from '../i18n/LanguageContext';
+
+const faStepDigits = ['۰۱', '۰۲', '۰۳', '۰۴', '۰۵', '۰۶'];
 
 export const ProjectDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const project = getProjectBySlug(slug);
+  const { t, isRtl } = useLanguage();
   const [demoStateIdx, setDemoStateIdx] = useState(0);
+
+  const projects = t.projects;
+  const project = slug ? projects.find((p) => p.slug === slug) : undefined;
+
+  const formatNum = (idx: number) =>
+    isRtl ? faStepDigits[idx] ?? String(idx + 1) : `0${idx + 1}`;
 
   if (!project) {
     return (
       <main className="relative z-10 pt-28 pb-24 min-h-[70vh] flex items-center">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
           <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#F04427]">
-            404 · Case Study Not Found
+            {t.projectDetail.notFoundCode}
           </p>
           <h1 className="mt-4 font-display text-4xl sm:text-5xl font-semibold text-[#252522]">
-            This project route does not exist.
+            {t.projectDetail.notFoundTitle}
           </h1>
           <Link
             to="/"
             className="mt-8 inline-flex items-center gap-2 bg-[#252522] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.1em] text-[#F2F1E9] hover:bg-[#F04427] transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Return to Portfolio</span>
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+            <span>{t.projectDetail.returnPortfolio}</span>
           </Link>
         </div>
       </main>
@@ -47,11 +55,14 @@ export const ProjectDetailPage: React.FC = () => {
             data-cursor="link"
             className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#252522] hover:text-[#F04427] transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Selected Work</span>
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+            <span>{t.projectDetail.backToWork}</span>
           </Link>
           <span className="font-mono text-[11px] tracking-[0.1em] text-[#77776F]">
-            PROJECT {project.number} · {project.coordinates}
+            {t.projectDetail.projectPrefix} {project.number} ·{' '}
+            <span dir="ltr" className="inline-block">
+              {project.coordinates}
+            </span>
           </span>
         </div>
       </div>
@@ -101,15 +112,15 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Overview & Design Objectives */}
       <section className="border-b border-[#C9C8BE]">
         <SectionHeaderBar
-          number="01"
-          label="Overview & Objectives"
+          number={t.projectDetail.overviewHeaderNumber}
+          label={t.projectDetail.overviewHeaderLabel}
           metaRight={project.title}
         />
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 lg:py-20">
           <div className="grid grid-cols-12 gap-10">
-            <div className="col-span-12 lg:col-span-6 lg:pr-8 lg:border-r lg:border-[#C9C8BE]">
+            <div className="col-span-12 lg:col-span-6 lg:pe-8 lg:border-e lg:border-[#C9C8BE]">
               <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F04427]">
-                Project Overview
+                {t.projectDetail.projectOverview}
               </h2>
               <p className="mt-4 text-lg leading-[1.65] text-[#252522]">
                 {project.overview}
@@ -117,7 +128,7 @@ export const ProjectDetailPage: React.FC = () => {
 
               <div className="mt-10 pt-8 border-t border-[#C9C8BE]">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#77776F]">
-                  Creative Direction
+                  {t.projectDetail.creativeDirection}
                 </h3>
                 <p className="mt-3 text-[15px] leading-[1.7] text-[#252522]/85">
                   {project.creativeDirection}
@@ -125,15 +136,15 @@ export const ProjectDetailPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="col-span-12 lg:col-span-6 lg:pl-4">
+            <div className="col-span-12 lg:col-span-6 lg:ps-4">
               <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#252522]">
-                Design Objectives
+                {t.projectDetail.designObjectives}
               </h2>
               <ol className="mt-5 divide-y divide-[#C9C8BE] border-t border-b border-[#C9C8BE]">
                 {project.objectives.map((objective, idx) => (
                   <li key={objective} className="py-5 flex items-start gap-5">
                     <span className="font-mono text-xs text-[#F04427] tabular-nums pt-0.5">
-                      0{idx + 1}
+                      {formatNum(idx)}
                     </span>
                     <span className="text-[15px] leading-relaxed text-[#252522]">
                       {objective}
@@ -145,12 +156,12 @@ export const ProjectDetailPage: React.FC = () => {
               {/* Technology Stack */}
               <div className="mt-8">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#77776F]">
-                  Technology Stack
+                  {t.projectDetail.techStack}
                 </h3>
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#252522]">
                   {project.techStack.map((tech, idx) => (
                     <React.Fragment key={tech}>
-                      <span>{tech}</span>
+                      <span dir="ltr">{tech}</span>
                       {idx < project.techStack.length - 1 && (
                         <span className="text-[#C9C8BE]" aria-hidden="true">
                           ·
@@ -168,12 +179,12 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Process Breakdown */}
       <section className="border-b border-[#C9C8BE] bg-[#E8E7DE]/40">
         <SectionHeaderBar
-          number="02"
-          label="Design & Build Process"
-          metaRight="03 PHASES"
+          number={t.projectDetail.processHeaderNumber}
+          label={t.projectDetail.processHeaderLabel}
+          metaRight={t.projectDetail.processMeta}
         />
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 lg:py-20">
-          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#C9C8BE] bg-[#F2F1E9] divide-y md:divide-y-0 md:divide-x divide-[#C9C8BE]">
+          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#C9C8BE] bg-[#F2F1E9] divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#C9C8BE]">
             {project.processSteps.map((step) => (
               <div key={step.phase} className="p-6 sm:p-8">
                 <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F04427]">
@@ -194,9 +205,9 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Interface Previews & Interactive Demonstration */}
       <section className="border-b border-[#C9C8BE]">
         <SectionHeaderBar
-          number="03"
-          label="Interface Previews & Interaction Demo"
-          metaRight="LIVE SPECIMEN"
+          number={t.projectDetail.previewsHeaderNumber}
+          label={t.projectDetail.previewsHeaderLabel}
+          metaRight={t.projectDetail.previewsMeta}
         />
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-14 lg:py-20">
           <div className="grid grid-cols-12 gap-8">
@@ -207,12 +218,14 @@ export const ProjectDetailPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-[#77776F] mb-4">
                   <span>{preview.label}</span>
-                  <span>SCREEN 0{idx + 1}</span>
+                  <span>
+                    {t.projectDetail.screenPrefix} {formatNum(idx)}
+                  </span>
                 </div>
                 <div className="aspect-[16/10] border border-[#C9C8BE] bg-[#F2F1E9] p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between border-b border-[#C9C8BE] pb-3 font-mono text-[10px] text-[#77776F]">
                     <span>{project.title}</span>
-                    <span>{preview.layoutType.toUpperCase()}</span>
+                    <span dir="ltr">{preview.layoutType.toUpperCase()}</span>
                   </div>
                   <div className="grid grid-cols-12 gap-3 my-4 flex-1 items-center">
                     <div className="col-span-7 space-y-2">
@@ -226,8 +239,8 @@ export const ProjectDetailPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex items-center justify-between font-mono text-[10px] text-[#77776F]">
-                    <span>SWISS 12-COL</span>
-                    <span className="text-[#F04427]">UI SPEC</span>
+                    <span>{t.projectDetail.swissGridTag}</span>
+                    <span className="text-[#F04427]">{t.projectDetail.uiSpecTag}</span>
                   </div>
                 </div>
                 <p className="mt-4 text-sm text-[#77776F]">{preview.caption}</p>
@@ -240,7 +253,7 @@ export const ProjectDetailPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#C9C8BE]">
               <div>
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F04427]">
-                  Interaction Demonstration
+                  {t.projectDetail.interactionEyebrow}
                 </span>
                 <h3 className="mt-1 font-display text-2xl font-semibold text-[#252522]">
                   {project.interactionDemo.title}
@@ -281,7 +294,9 @@ export const ProjectDetailPage: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em]">
-                    <span>STATE 0{demoStateIdx + 1}</span>
+                    <span>
+                      {t.projectDetail.statePrefix} {formatNum(demoStateIdx)}
+                    </span>
                     <span className="text-[#F04427]">
                       {project.interactionDemo.states[demoStateIdx]}
                     </span>
@@ -293,7 +308,7 @@ export const ProjectDetailPage: React.FC = () => {
               </div>
               <div className="col-span-12 md:col-span-4">
                 <h4 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#77776F]">
-                  Final Outcome
+                  {t.projectDetail.finalOutcome}
                 </h4>
                 <p className="mt-2.5 text-sm leading-[1.7] text-[#252522]">
                   {project.outcome}
@@ -312,19 +327,19 @@ export const ProjectDetailPage: React.FC = () => {
               to={`/work/${nextProject.slug}`}
               onClick={() => setDemoStateIdx(0)}
               data-cursor="project"
-              data-cursor-label="NEXT CASE"
+              data-cursor-label={t.projectDetail.nextCursorLabel}
               className="group flex flex-wrap items-center justify-between gap-6"
             >
               <div>
                 <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#77776F]">
-                  Next Case Study · Project {nextProject.number}
+                  {t.projectDetail.nextCaseStudy} {nextProject.number}
                 </span>
                 <h2 className="mt-2 font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#252522] group-hover:text-[#F04427] transition-colors">
                   {nextProject.title}
                 </h2>
               </div>
               <span className="inline-flex h-14 w-14 items-center justify-center border border-[#252522] text-[#252522] group-hover:bg-[#F04427] group-hover:border-[#F04427] group-hover:text-white transition-colors">
-                <ArrowUpRight className="h-6 w-6" />
+                <ArrowUpRight className="h-6 w-6 rtl:-scale-x-100" />
               </span>
             </Link>
           </div>

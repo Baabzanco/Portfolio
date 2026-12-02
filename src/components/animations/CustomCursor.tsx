@@ -57,7 +57,7 @@ export const CustomCursor: React.FC = () => {
       currentVariant = variant;
 
       if (variant === 'project') {
-        gsap.to(ring, { width: 88, height: 32, borderRadius: 2, borderColor: '#F04427', backgroundColor: 'rgba(240, 68, 39, 0.94)', duration: 0.22, ease: 'power3.out' });
+        gsap.to(ring, { width: 108, height: 34, borderRadius: 2, borderColor: '#F04427', backgroundColor: 'rgba(240, 68, 39, 0.94)', duration: 0.22, ease: 'power3.out' });
         label.textContent = customText || 'VIEW CASE';
         gsap.to(label, { opacity: 1, duration: 0.18 });
       } else if (variant === 'link') {
@@ -140,6 +140,7 @@ export const CustomCursor: React.FC = () => {
   return (
     <div
       ref={rootRef}
+      dir="ltr"
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 opacity-0 select-none"
     >

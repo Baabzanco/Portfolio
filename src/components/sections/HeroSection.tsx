@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight } from 'lucide-react';
-import { siteConfig } from '../../data/siteConfig';
 import { TextReveal } from '../animations/TextReveal';
 import { HeroBrowserWireframe } from '../graphics/DigitalInterfaceGraphics';
 import { RegistrationMark } from '../layout/GridSystem';
 import { useSmoothScroll } from '../animations/SmoothScroll';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,20 +15,22 @@ export const HeroSection: React.FC = () => {
   const visualFrameRef = useRef<HTMLDivElement | null>(null);
   const wireframeLayerRef = useRef<HTMLDivElement | null>(null);
   const renderLayerRef = useRef<HTMLDivElement | null>(null);
-  const headlineShiftRef = useRef<HTMLDivElement | null>(null);
+  const renderIntroRef = useRef<HTMLDivElement | null>(null);
   const metaRailRef = useRef<HTMLDivElement | null>(null);
   const ctaGroupRef = useRef<HTMLDivElement | null>(null);
 
   const [renderImgError, setRenderImgError] = useState(false);
   const { scrollTo, reducedMotion } = useSmoothScroll();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      // 1. Progressive drawing sequence:
-      // Browser frames -> nav lines -> layout grid -> type & button wireframes -> interactive cursor marker
+    const mm = gsap.matchMedia();
+
+    // 1. Progressive mount drawing sequence (conflict-free with scroll scrub)
+    const introCtx = gsap.context(() => {
       const drawLines = section.querySelectorAll<SVGGeometryElement>('.hero-draw-line');
       drawLines.forEach((line) => {
         const length = line.getTotalLength ? line.getTotalLength() : 280;
@@ -92,73 +94,94 @@ export const HeroSection: React.FC = () => {
       }
 
       // Subtle preview of the finished digital interface behind the wireframe on load
-      if (renderLayerRef.current) {
+      if (renderIntroRef.current) {
         introTl.fromTo(
-          renderLayerRef.current,
-          { opacity: 0.12, clipPath: 'inset(0% 0% 100% 0%)' },
-          { opacity: 0.24, clipPath: 'inset(0% 0% 48% 0%)', duration: 1.25, ease: 'power3.out' },
+          renderIntroRef.current,
+          { opacity: 0.5, clipPath: 'inset(0% 0% 100% 0%)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'power3.out' },
           0.78
-        );
-      }
-
-      // 2. Scroll-choreographed transformation:
-      // Wireframe progressively yields to the completed website interface as user scrolls
-      const scrollTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.65,
-        },
-      });
-
-      if (renderLayerRef.current) {
-        scrollTl.to(
-          renderLayerRef.current,
-          {
-            opacity: 0.98,
-            clipPath: 'inset(0% 0% 0% 0%)',
-            scale: 1.04,
-            ease: 'none',
-          },
-          0
-        );
-      }
-
-      if (wireframeLayerRef.current) {
-        scrollTl.to(
-          wireframeLayerRef.current,
-          {
-            opacity: 0.22,
-            yPercent: -6,
-            scale: 1.03,
-            ease: 'none',
-          },
-          0
-        );
-      }
-
-      if (headlineShiftRef.current) {
-        scrollTl.to(
-          headlineShiftRef.current,
-          {
-            yPercent: -14,
-            opacity: 0.45,
-            ease: 'none',
-          },
-          0
         );
       }
     }, sectionRef);
 
-    return () => ctx.revert();
+    // 2. Pinned scroll-choreographed transformation:
+    // Keeps the Hero (and its adjacent typographic column) fixed until the
+    // wireframe-to-live-website reveal completes, then releases normal scroll.
+    mm.add(
+      {
+        isDesktop: '(min-width: 1024px)',
+        isMobile: '(max-width: 1023px)',
+      },
+      (context) => {
+        const isDesktop = Boolean(context.conditions?.isDesktop);
+        const pinTrigger = isDesktop ? section : visualFrameRef.current || section;
+
+        const scrollTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: pinTrigger,
+            start: isDesktop ? 'top top' : 'center center',
+            end: isDesktop ? '+=115%' : '+=70%',
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+          },
+        });
+
+        if (renderLayerRef.current) {
+          scrollTl.fromTo(
+            renderLayerRef.current,
+            {
+              opacity: 0.24,
+              clipPath: 'inset(0% 0% 48% 0%)',
+              scale: 1,
+            },
+            {
+              opacity: 1,
+              clipPath: 'inset(0% 0% 0% 0%)',
+              scale: 1.03,
+              duration: 0.86,
+              ease: 'none',
+            },
+            0
+          );
+        }
+
+        if (wireframeLayerRef.current) {
+          scrollTl.fromTo(
+            wireframeLayerRef.current,
+            {
+              opacity: 1,
+              yPercent: 0,
+              scale: 1,
+            },
+            {
+              opacity: 0.16,
+              yPercent: -3,
+              scale: 1.02,
+              duration: 0.86,
+              ease: 'none',
+            },
+            0
+          );
+        }
+
+        // Brief hold at 100% completion before unpinning so the finished frame settles cleanly
+        scrollTl.to({}, { duration: 0.14 });
+      }
+    );
+
+    return () => {
+      mm.revert();
+      introCtx.revert();
+    };
   }, [reducedMotion]);
 
   return (
     <section
       ref={sectionRef}
       id="top"
-      className="relative z-10 pt-14 lg:pt-16 border-b border-[#C9C8BE]"
+      className="relative z-10 pt-14 lg:pt-16 lg:min-h-[100svh] lg:flex lg:flex-col border-b border-[#C9C8BE]"
     >
       {/* Top editorial metadata rail */}
       <div
@@ -170,7 +193,7 @@ export const HeroSection: React.FC = () => {
             <div className="col-span-12 flex items-center gap-3">
               <RegistrationMark accent />
               <span className="font-mono text-[11px] text-[#252522] tracking-[0.06em]">
-                {siteConfig.brand.role}
+                {t.brand.role}
               </span>
             </div>
           </div>
@@ -178,13 +201,13 @@ export const HeroSection: React.FC = () => {
       </div>
 
       {/* Main asymmetric Hero editorial grid */}
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-12 items-stretch">
-          {/* Left Typographic Column */}
-          <div className="col-span-12 lg:col-span-6 flex flex-col justify-between py-10 sm:py-14 lg:py-16 lg:pr-10 lg:border-r lg:border-[#C9C8BE]">
-            <div ref={headlineShiftRef} className="will-change-transform">
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 lg:flex-1 lg:flex">
+        <div className="grid grid-cols-12 items-stretch w-full">
+          {/* Start Typographic Column */}
+          <div className="col-span-12 lg:col-span-6 flex flex-col justify-between py-10 sm:py-14 lg:py-16 lg:pe-10 lg:border-e lg:border-[#C9C8BE]">
+            <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#77776F] mb-5">
-                From Wireframe to Experience · Digital Design
+                {t.hero.eyebrow}
               </p>
 
               <TextReveal
@@ -192,13 +215,13 @@ export const HeroSection: React.FC = () => {
                 trigger="mount"
                 delay={0.25}
                 stagger={0.05}
-                text={siteConfig.hero.headline}
-                highlightWords={['MOVE']}
+                text={t.hero.headline}
+                highlightWords={t.hero.highlightWords}
                 className="font-display text-[2.35rem] sm:text-[3.4rem] lg:text-[4.1rem] xl:text-[4.85rem] font-semibold leading-[0.96] tracking-[-0.03em] text-[#252522]"
               />
 
               <p className="mt-7 max-w-xl text-[15px] sm:text-base leading-[1.65] text-[#77776F]">
-                {siteConfig.hero.supportingText}
+                {t.hero.supportingText}
               </p>
             </div>
 
@@ -211,8 +234,8 @@ export const HeroSection: React.FC = () => {
                   data-cursor="link"
                   className="inline-flex items-center gap-3 bg-[#F04427] px-6 py-3.5 text-xs font-mono font-medium tracking-[0.1em] text-white hover:bg-[#252522] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>{siteConfig.hero.primaryCta}</span>
-                  <ArrowDownRight className="h-4 w-4" />
+                  <span>{t.hero.primaryCta}</span>
+                  <ArrowDownRight className="h-4 w-4 rtl:-scale-x-100" />
                 </button>
 
                 <button
@@ -221,7 +244,7 @@ export const HeroSection: React.FC = () => {
                   data-cursor="link"
                   className="inline-flex items-center gap-2 border border-[#252522] px-6 py-3.5 text-xs font-mono font-medium tracking-[0.1em] text-[#252522] hover:bg-[#252522] hover:text-[#F2F1E9] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>{siteConfig.hero.secondaryCta}</span>
+                  <span>{t.hero.secondaryCta}</span>
                 </button>
               </div>
 
@@ -232,17 +255,18 @@ export const HeroSection: React.FC = () => {
                   data-cursor="link"
                   className="inline-flex items-center gap-2 text-[#252522] hover:text-[#F04427] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>SCROLL TO EXPLORE</span>
+                  <span>{t.hero.scrollCta}</span>
                   <span aria-hidden="true">↓</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Right Digital Interface Wireframe -> Live Website Composition */}
-          <div className="col-span-12 lg:col-span-6 py-8 lg:py-12 lg:pl-10 flex flex-col justify-between">
+          {/* End Digital Interface Wireframe -> Live Website Composition */}
+          <div className="col-span-12 lg:col-span-6 py-8 lg:py-12 lg:ps-10 flex flex-col justify-between">
             <div
               ref={visualFrameRef}
+              dir="ltr"
               className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[300px] sm:min-h-[380px] border border-[#C9C8BE] bg-[#E8E7DE]/60 overflow-hidden"
             >
               {/* Underlying finished website interface composition — progressively unveiled on scroll */}
@@ -250,17 +274,19 @@ export const HeroSection: React.FC = () => {
                 ref={renderLayerRef}
                 className="absolute inset-0 will-change-transform"
               >
-                {!renderImgError ? (
-                  <img
-                    src={siteConfig.hero.image}
-                    alt={siteConfig.hero.imageAlt}
-                    referrerPolicy="no-referrer"
-                    onError={() => setRenderImgError(true)}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-full w-full ui-canvas-grid bg-[#E8E7DE]" />
-                )}
+                <div ref={renderIntroRef} className="h-full w-full">
+                  {!renderImgError ? (
+                    <img
+                      src={t.hero.image}
+                      alt={t.hero.imageAlt}
+                      referrerPolicy="no-referrer"
+                      onError={() => setRenderImgError(true)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="h-full w-full ui-canvas-grid bg-[#E8E7DE]" />
+                  )}
+                </div>
               </div>
 
               {/* Foreground original SVG browser & interface wireframe */}

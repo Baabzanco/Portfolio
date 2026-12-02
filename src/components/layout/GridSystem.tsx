@@ -11,10 +11,10 @@ export const EditorialGridBackdrop: React.FC = () => {
       className="pointer-events-none fixed inset-0 z-0 mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10"
     >
       <div className="grid h-full grid-cols-4 lg:grid-cols-12">
-        <div className="border-l border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
-        <div className="border-l border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
-        <div className="border-l border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
-        <div className="border-l border-r border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
+        <div className="border-s border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
+        <div className="border-s border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
+        <div className="border-s border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
+        <div className="border-s border-e border-[#C9C8BE]/45 h-full col-span-1 lg:col-span-3" />
       </div>
     </div>
   );
@@ -73,7 +73,7 @@ export const SectionHeaderBar: React.FC<SectionHeaderBarProps> = ({
           {metaRight && (
             <>
               <div className="hidden lg:block lg:col-span-5" />
-              <div className="col-span-6 lg:col-span-3 text-right font-mono text-[11px] tracking-[0.08em] text-[#77776F] tabular-nums">
+              <div className="col-span-6 lg:col-span-3 text-end font-mono text-[11px] tracking-[0.08em] text-[#77776F] tabular-nums">
                 {metaRight}
               </div>
             </>

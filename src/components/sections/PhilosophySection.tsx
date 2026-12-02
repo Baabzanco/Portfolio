@@ -1,12 +1,12 @@
 import React, { useEffect, useId, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { siteConfig } from '../../data/siteConfig';
 import { portfolioAssets } from '../../data/assets';
 import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
 import { TextReveal } from '../animations/TextReveal';
 import { useSmoothScroll } from '../animations/SmoothScroll';
 import { CompoundSvgText } from '../graphics/UnifiedSvgType';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +16,7 @@ export const PhilosophySection: React.FC = () => {
   const filterId = `phil-ui-filter-${uid}`;
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const visualFrameRef = useRef<HTMLDivElement | null>(null);
   const layoutGridRef = useRef<SVGGElement | null>(null);
   const styledUiRef = useRef<SVGGElement | null>(null);
   const tokensLayerRef = useRef<SVGGElement | null>(null);
@@ -23,102 +24,120 @@ export const PhilosophySection: React.FC = () => {
   const wireframeRef = useRef<SVGGElement | null>(null);
 
   const { reducedMotion } = useSmoothScroll();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      const wirePaths = section.querySelectorAll<SVGGeometryElement>('.phil-ui-wire');
-      wirePaths.forEach((p) => {
-        const len = p.getTotalLength ? p.getTotalLength() : 260;
-        gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-      });
+    const mm = gsap.matchMedia();
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 72%',
-          end: 'bottom 58%',
-          scrub: 0.75,
-        },
-      });
+    mm.add(
+      {
+        isDesktop: '(min-width: 1024px)',
+        isMobile: '(max-width: 1023px)',
+      },
+      (context) => {
+        const isDesktop = Boolean(context.conditions?.isDesktop);
+        const pinTrigger = isDesktop ? section : visualFrameRef.current || section;
 
-      // Stage 1: Minimal grayscale website wireframe draws in
-      tl.to(
-        wirePaths,
-        {
-          strokeDashoffset: 0,
-          stagger: 0.035,
-          duration: 1.05,
-          ease: 'none',
-        },
-        0
-      );
+        const wirePaths = section.querySelectorAll<SVGGeometryElement>('.phil-ui-wire');
+        wirePaths.forEach((p) => {
+          const len = p.getTotalLength ? p.getTotalLength() : 260;
+          gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+        });
 
-      // Stage 2: Modular layout guides & design tokens slide in
-      if (layoutGridRef.current) {
-        tl.fromTo(
-          layoutGridRef.current,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.65, ease: 'none' },
-          0.45
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: pinTrigger,
+            start: isDesktop ? 'top 64px' : 'center center',
+            end: isDesktop ? '+=160%' : '+=110%',
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.65,
+            anticipatePin: 1,
+          },
+        });
+
+        // Stage 1: Minimal grayscale website wireframe draws in
+        tl.to(
+          wirePaths,
+          {
+            strokeDashoffset: 0,
+            stagger: 0.035,
+            duration: 1.05,
+            ease: 'none',
+          },
+          0
         );
-      }
 
-      if (tokensLayerRef.current) {
-        tl.fromTo(
-          tokensLayerRef.current,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.75, ease: 'none' },
-          0.7
-        );
-      }
+        // Stage 2: Modular layout guides & design tokens slide in
+        if (layoutGridRef.current) {
+          tl.fromTo(
+            layoutGridRef.current,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.65, ease: 'none' },
+            0.45
+          );
+        }
 
-      // Stage 3: Typography, styled UI components & vermilion primary CTA appear
-      if (styledUiRef.current) {
-        tl.fromTo(
-          styledUiRef.current,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.9, ease: 'none' },
-          0.95
-        );
-      }
+        if (tokensLayerRef.current) {
+          tl.fromTo(
+            tokensLayerRef.current,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.75, ease: 'none' },
+            0.7
+          );
+        }
 
-      // Stage 4: Organic ink-mask blooms the live editorial media card inside the UI
-      if (inkBlotRef.current) {
-        tl.fromTo(
-          inkBlotRef.current,
-          { attr: { r: 0 } },
-          { attr: { r: 190 }, duration: 1.0, ease: 'none' },
-          1.25
-        );
-      }
+        // Stage 3: Typography, styled UI components & vermilion primary CTA appear
+        if (styledUiRef.current) {
+          tl.fromTo(
+            styledUiRef.current,
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.9, ease: 'none' },
+            0.95
+          );
+        }
 
-      if (wireframeRef.current) {
-        tl.to(wireframeRef.current, { opacity: 0.35, duration: 0.7, ease: 'none' }, 1.35);
-      }
-    }, sectionRef);
+        // Stage 4: Organic ink-mask blooms the live editorial media card inside the UI
+        if (inkBlotRef.current) {
+          tl.fromTo(
+            inkBlotRef.current,
+            { attr: { r: 0 } },
+            { attr: { r: 190 }, duration: 1.0, ease: 'none' },
+            1.25
+          );
+        }
 
-    return () => ctx.revert();
+        if (wireframeRef.current) {
+          tl.to(wireframeRef.current, { opacity: 0.35, duration: 0.7, ease: 'none' }, 1.35);
+        }
+
+        // Brief hold at 100% completion so the fully revealed UI settles before unpinning
+        tl.to({}, { duration: 0.25 });
+      }
+    );
+
+    return () => mm.revert();
   }, [reducedMotion]);
 
   return (
     <section
       ref={sectionRef}
       id="philosophy"
-      className="relative z-10 border-b border-[#C9C8BE]"
+      className="relative z-10 border-b border-[#C9C8BE] lg:min-h-[calc(100svh-64px)] lg:flex lg:flex-col"
     >
       <SectionHeaderBar
-        number={siteConfig.philosophy.sectionNumber}
-        label={siteConfig.philosophy.sectionLabel}
+        number={t.philosophy.sectionNumber}
+        label={t.philosophy.sectionLabel}
       />
 
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-12 items-stretch">
-          {/* Left Side: Scroll-Scrubbed Grayscale Wireframe -> Styled Digital Interface */}
-          <div className="col-span-12 lg:col-span-7 py-12 lg:py-20 lg:pr-12 lg:border-r lg:border-[#C9C8BE] flex flex-col justify-between">
-            <div className="relative border border-[#C9C8BE] bg-[#E8E7DE]/55 p-4 sm:p-6 lg:p-8 overflow-hidden">
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 lg:flex-1 lg:flex">
+        <div className="grid grid-cols-12 items-stretch w-full">
+          {/* Start Side: Scroll-Scrubbed Grayscale Wireframe -> Styled Digital Interface */}
+          <div className="col-span-12 lg:col-span-7 py-10 lg:py-14 lg:pe-12 lg:border-e lg:border-[#C9C8BE] flex flex-col justify-center">
+            <div ref={visualFrameRef} dir="ltr" className="relative border border-[#C9C8BE] bg-[#E8E7DE]/55 p-4 sm:p-6 lg:p-8 overflow-hidden">
               <svg
                 viewBox="0 0 580 410"
                 fill="none"
@@ -300,32 +319,32 @@ export const PhilosophySection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Side: Oversized Editorial Typography + Design Principles */}
-          <div className="col-span-12 lg:col-span-5 py-12 lg:py-20 lg:pl-12 flex flex-col justify-between">
+          {/* End Side: Oversized Editorial Typography + Design Principles */}
+          <div className="col-span-12 lg:col-span-5 py-10 lg:py-14 lg:ps-12 flex flex-col justify-between">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F04427] mb-5">
-                Design Perspective
+                {t.philosophy.eyebrow}
               </p>
 
               <TextReveal
                 as="h2"
-                text={siteConfig.philosophy.headline}
-                highlightWords={['TEMPLATES.']}
+                text={t.philosophy.headline}
+                highlightWords={t.philosophy.highlightWords}
                 className="font-display text-[2.2rem] sm:text-[3rem] lg:text-[3.5rem] xl:text-[4rem] font-semibold leading-[0.98] tracking-[-0.03em] text-[#252522]"
               />
 
               <p className="mt-7 text-[15px] sm:text-base leading-[1.7] text-[#77776F]">
-                {siteConfig.philosophy.supportingCopy}
+                {t.philosophy.supportingCopy}
               </p>
 
               <p className="mt-5 text-[15px] leading-[1.7] text-[#252522]">
-                {siteConfig.brand.primaryStatement}
+                {t.brand.primaryStatement}
               </p>
             </div>
 
             {/* Structured digital design principles */}
             <div className="mt-12 border-t border-[#C9C8BE] divide-y divide-[#C9C8BE]">
-              {siteConfig.philosophy.annotations.map((item) => (
+              {t.philosophy.annotations.map((item) => (
                 <div
                   key={item.label}
                   className="py-4 flex items-start justify-between gap-4"
@@ -336,7 +355,7 @@ export const PhilosophySection: React.FC = () => {
                       {item.label}
                     </span>
                   </div>
-                  <p className="text-right text-sm text-[#252522] leading-snug">
+                  <p className="text-end text-sm text-[#252522] leading-snug">
                     {item.value}
                   </p>
                 </div>

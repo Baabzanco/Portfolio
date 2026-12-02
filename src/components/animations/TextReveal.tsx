@@ -81,12 +81,14 @@ export const TextReveal: React.FC<TextRevealProps> = ({
       aria-label={text}
     >
       {words.map((word, idx) => {
-        const normalized = word.replace(/[.,?!]/g, '').toUpperCase();
-        const isHighlighted = highlightWords.includes(normalized);
+        const normalized = word.replace(/[.,?!،؟؛]/g, '').toUpperCase();
+        const isHighlighted = highlightWords.some(
+          (hw) => hw.replace(/[.,?!،؟؛]/g, '').toUpperCase() === normalized
+        );
         return (
           <span
             key={`${word}-${idx}`}
-            className="inline-block overflow-hidden align-bottom pb-[0.06em] mr-[0.26em] last:mr-0"
+            className="inline-block overflow-hidden align-bottom pt-[0.04em] pb-[0.16em] me-[0.26em] last:me-0"
             aria-hidden="true"
           >
             <span

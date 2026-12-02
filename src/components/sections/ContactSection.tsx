@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
-import { siteConfig } from '../../data/siteConfig';
 import { SectionHeaderBar, RegistrationMark } from '../layout/GridSystem';
 import { TextReveal } from '../animations/TextReveal';
 import { useSmoothScroll } from '../animations/SmoothScroll';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export const ContactSection: React.FC = () => {
   const markerStageRef = useRef<HTMLDivElement | null>(null);
@@ -17,10 +17,11 @@ export const ContactSection: React.FC = () => {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [scope, setScope] = useState('Web Design & Creative Development');
+  const [scopeIdx, setScopeIdx] = useState(0);
   const [message, setMessage] = useState('');
 
   const { reducedMotion } = useSmoothScroll();
+  const { t } = useLanguage();
 
   const handleStageMove = (e: React.PointerEvent<HTMLDivElement>) => {
     setPointerActive(true);
@@ -50,7 +51,7 @@ export const ContactSection: React.FC = () => {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(siteConfig.contact.emailPlaceholder);
+      await navigator.clipboard.writeText(t.contact.email);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -70,8 +71,8 @@ export const ContactSection: React.FC = () => {
       className="relative z-10 border-b border-[#C9C8BE] bg-[#E8E7DE]/55"
     >
       <SectionHeaderBar
-        number={siteConfig.contactSection.sectionNumber}
-        label={siteConfig.contactSection.sectionLabel}
+        number={t.contact.sectionNumber}
+        label={t.contact.sectionLabel}
       />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-16 sm:py-22 lg:py-28">
@@ -81,21 +82,21 @@ export const ContactSection: React.FC = () => {
           onPointerLeave={handleStageLeave}
           className="grid grid-cols-12 gap-10 lg:gap-12 items-center"
         >
-          {/* Left Oversized Typographic Call to Action */}
+          {/* Oversized Typographic Call to Action */}
           <div className="col-span-12 lg:col-span-8">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F04427] mb-5">
-              Start a Dialogue
+              {t.contact.eyebrow}
             </p>
 
             <TextReveal
               as="h2"
-              text={siteConfig.contactSection.headline}
-              highlightWords={['REAL.']}
+              text={t.contact.headline}
+              highlightWords={t.contact.highlightWords}
               className="font-display text-[2.6rem] sm:text-[4rem] lg:text-[5.2rem] xl:text-[6rem] font-semibold leading-[0.93] tracking-[-0.035em] text-[#252522]"
             />
 
             <p className="mt-7 max-w-xl text-[15px] sm:text-base leading-[1.7] text-[#77776F]">
-              {siteConfig.contactSection.supportingCopy}
+              {t.contact.supportingCopy}
             </p>
 
             {/* Primary & Secondary CTAs */}
@@ -109,16 +110,16 @@ export const ContactSection: React.FC = () => {
                 data-cursor="link"
                 className="inline-flex items-center gap-3 bg-[#F04427] px-7 py-4 font-mono text-xs font-medium uppercase tracking-[0.12em] text-white hover:bg-[#252522] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span>{briefOpen ? 'CLOSE PROJECT BRIEF' : siteConfig.contactSection.primaryCta}</span>
-                <ArrowUpRight className="h-4 w-4" />
+                <span>{briefOpen ? t.contact.closeBriefCta : t.contact.primaryCta}</span>
+                <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
               </button>
 
               <a
-                href={`mailto:${siteConfig.contact.emailPlaceholder}`}
+                href={`mailto:${t.contact.email}`}
                 data-cursor="link"
                 className="inline-flex items-center gap-3 border border-[#252522] px-7 py-4 font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#252522] hover:bg-[#252522] hover:text-[#F2F1E9] transition-colors duration-200 whitespace-nowrap shrink-0"
               >
-                <span>{siteConfig.contactSection.secondaryCta}</span>
+                <span>{t.contact.secondaryCta}</span>
               </a>
 
               <button
@@ -130,19 +131,19 @@ export const ContactSection: React.FC = () => {
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-[#F04427]" />
-                    <span>COPIED</span>
+                    <span>{t.contact.copiedLabel}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5 text-[#77776F]" />
-                    <span>{siteConfig.contact.emailPlaceholder}</span>
+                    <span dir="ltr">{t.contact.email}</span>
                   </>
                 )}
               </button>
             </div>
           </div>
 
-          {/* Right Interactive Digital Cursor & UI Response Card */}
+          {/* Interactive Digital Cursor & UI Response Card */}
           <div className="col-span-12 lg:col-span-4 flex justify-center lg:justify-end">
             <div className="relative w-full max-w-[360px] aspect-square border border-[#252522] bg-[#F2F1E9] flex flex-col justify-between overflow-hidden">
               {/* Mini browser top chrome */}
@@ -152,7 +153,10 @@ export const ContactSection: React.FC = () => {
                   <span className="h-2 w-2 rounded-full border border-[#252522]" />
                   <span className="h-2 w-2 rounded-full bg-[#F04427]" />
                 </div>
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#77776F]">
+                <span
+                  dir="ltr"
+                  className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#77776F]"
+                >
                   new-project.ui
                 </span>
               </div>
@@ -167,8 +171,10 @@ export const ContactSection: React.FC = () => {
                         : 'border-[#C9C8BE] bg-[#F2F1E9]/80 text-[#77776F]'
                     }`}
                   >
-                    <span>01 · WEB DESIGN</span>
-                    <span>{pointerActive ? 'READY' : 'IDLE'}</span>
+                    <span>{t.contact.cardRows.webDesign}</span>
+                    <span>
+                      {pointerActive ? t.contact.cardRows.ready : t.contact.cardRows.idle}
+                    </span>
                   </div>
                   <div
                     className={`border px-3 py-2 font-mono text-[10px] flex items-center justify-between transition-colors duration-200 ${
@@ -177,12 +183,14 @@ export const ContactSection: React.FC = () => {
                         : 'border-[#C9C8BE] bg-[#F2F1E9]/80 text-[#77776F]'
                     }`}
                   >
-                    <span>02 · INTERACTION</span>
-                    <span>{pointerActive ? 'ACTIVE' : 'IDLE'}</span>
+                    <span>{t.contact.cardRows.interaction}</span>
+                    <span>
+                      {pointerActive ? t.contact.cardRows.active : t.contact.cardRows.idle}
+                    </span>
                   </div>
                   <div className="border border-[#C9C8BE] bg-[#F2F1E9]/80 px-3 py-2 font-mono text-[10px] flex items-center justify-between text-[#77776F]">
-                    <span>03 · DEVELOPMENT</span>
-                    <span>2026</span>
+                    <span>{t.contact.cardRows.development}</span>
+                    <span>{t.contact.cardRows.year}</span>
                   </div>
                 </div>
 
@@ -200,7 +208,7 @@ export const ContactSection: React.FC = () => {
                     <polygon points="1,1 1,14 5,10 8,15 10,14 7,9 12,9" fill="#FFFFFF" />
                   </svg>
                   <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap">
-                    OPEN BRIEF
+                    {t.contact.cardRows.openBrief}
                   </span>
                 </div>
               </div>
@@ -215,26 +223,26 @@ export const ContactSection: React.FC = () => {
               <div className="flex items-center gap-3">
                 <RegistrationMark accent />
                 <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#252522]">
-                  Project Brief
+                  {t.contact.brief.title}
                 </h3>
               </div>
               <span className="font-mono text-[11px] text-[#77776F]">
-                DIRECT INQUIRY DRAFT
+                {t.contact.brief.subtitle}
               </span>
             </div>
 
             {submitted ? (
               <div className="py-10">
                 <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#F04427]">
-                  Brief Recorded Locally
+                  {t.contact.brief.recordedEyebrow}
                 </p>
                 <h4 className="mt-2 font-display text-2xl font-semibold text-[#252522]">
-                  Thank you, {name}. Your project outline is ready.
+                  {t.contact.brief.thankYou(name)}
                 </h4>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#77776F]">
-                  Connect this form to your preferred email endpoint or send directly to{' '}
-                  <span className="text-[#252522] font-medium">
-                    {siteConfig.contact.emailPlaceholder}
+                  {t.contact.brief.recordedBodyPrefix}{' '}
+                  <span dir="ltr" className="text-[#252522] font-medium inline-block">
+                    {t.contact.email}
                   </span>
                   .
                 </p>
@@ -248,7 +256,7 @@ export const ContactSection: React.FC = () => {
                   }}
                   className="mt-6 border border-[#252522] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] text-[#252522] hover:bg-[#252522] hover:text-[#F2F1E9] transition-colors cursor-pointer"
                 >
-                  Compose Another Brief
+                  {t.contact.brief.composeAnother}
                 </button>
               </div>
             ) : (
@@ -258,7 +266,7 @@ export const ContactSection: React.FC = () => {
                     htmlFor="brief-name"
                     className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#77776F] mb-2"
                   >
-                    Your Name
+                    {t.contact.brief.nameLabel}
                   </label>
                   <input
                     id="brief-name"
@@ -266,7 +274,7 @@ export const ContactSection: React.FC = () => {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Full name or studio"
+                    placeholder={t.contact.brief.namePlaceholder}
                     className="w-full border border-[#C9C8BE] bg-white px-4 py-3 text-sm text-[#252522] placeholder:text-[#77776F]/60 focus:border-[#252522]"
                   />
                 </div>
@@ -276,15 +284,16 @@ export const ContactSection: React.FC = () => {
                     htmlFor="brief-email"
                     className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#77776F] mb-2"
                   >
-                    Email Address
+                    {t.contact.brief.emailLabel}
                   </label>
                   <input
                     id="brief-email"
                     type="email"
+                    dir="ltr"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@studio.com"
+                    placeholder={t.contact.brief.emailPlaceholder}
                     className="w-full border border-[#C9C8BE] bg-white px-4 py-3 text-sm text-[#252522] placeholder:text-[#77776F]/60 focus:border-[#252522]"
                   />
                 </div>
@@ -294,18 +303,19 @@ export const ContactSection: React.FC = () => {
                     htmlFor="brief-scope"
                     className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#77776F] mb-2"
                   >
-                    Primary Discipline
+                    {t.contact.brief.scopeLabel}
                   </label>
                   <select
                     id="brief-scope"
-                    value={scope}
-                    onChange={(e) => setScope(e.target.value)}
+                    value={scopeIdx}
+                    onChange={(e) => setScopeIdx(Number(e.target.value))}
                     className="w-full border border-[#C9C8BE] bg-white px-4 py-3 text-sm text-[#252522] focus:border-[#252522]"
                   >
-                    <option>Web Design &amp; Creative Development</option>
-                    <option>Brand Digital Flagship</option>
-                    <option>Interaction Design &amp; Motion Choreography</option>
-                    <option>Experimental Web Experience</option>
+                    {t.contact.brief.scopeOptions.map((option, idx) => (
+                      <option key={option} value={idx}>
+                        {option}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -314,7 +324,7 @@ export const ContactSection: React.FC = () => {
                     htmlFor="brief-message"
                     className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#77776F] mb-2"
                   >
-                    Project Overview &amp; Ambition
+                    {t.contact.brief.messageLabel}
                   </label>
                   <textarea
                     id="brief-message"
@@ -322,22 +332,25 @@ export const ContactSection: React.FC = () => {
                     rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share your goals, timeline, and what you want to build together..."
+                    placeholder={t.contact.brief.messagePlaceholder}
                     className="w-full border border-[#C9C8BE] bg-white px-4 py-3 text-sm text-[#252522] placeholder:text-[#77776F]/60 focus:border-[#252522]"
                   />
                 </div>
 
                 <div className="col-span-12 flex flex-wrap items-center justify-between gap-4 pt-2">
                   <span className="font-mono text-[11px] text-[#77776F]">
-                    Or write directly to {siteConfig.contact.emailPlaceholder}
+                    {t.contact.brief.directPrefix}{' '}
+                    <span dir="ltr" className="inline-block text-[#252522]">
+                      {t.contact.email}
+                    </span>
                   </span>
                   <button
                     type="submit"
                     data-cursor="link"
                     className="inline-flex items-center gap-2.5 bg-[#252522] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-[#F2F1E9] hover:bg-[#F04427] transition-colors cursor-pointer"
                   >
-                    <span>SEND PROJECT BRIEF</span>
-                    <Send className="h-3.5 w-3.5" />
+                    <span>{t.contact.brief.submitCta}</span>
+                    <Send className="h-3.5 w-3.5 rtl:-scale-x-100" />
                   </button>
                 </div>
               </form>
